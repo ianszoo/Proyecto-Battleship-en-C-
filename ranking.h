@@ -23,7 +23,7 @@ public:
     ~Ranking();
 
     //por burbuja
-    void ordenar();
+    void ordenar(int tam);
     bool entrarAlRanking(int puntaje);
     bool agregarRegistro(const Jugador &Jugador);
     bool agregarRegistro(string nombre, int puntaje, double punteria, int barcosHundidos, int nivel);
