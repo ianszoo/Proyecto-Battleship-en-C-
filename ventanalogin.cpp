@@ -1,7 +1,7 @@
 #include "ventanalogin.h"
 #include <QPainter>
 #include <QMouseEvent>
-#include <QWidget>
+#include <QApplication>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 
@@ -14,15 +14,14 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     passwordVisible(false) {
 
     setWindowTitle("Battleship - Iniciar Sesion");
-    setFixedSize(1024, 576);
+    setMinimumSize(1024, 576);
     setMouseTracking(true);
 
     imgFondo = PopupSonido::cargarImagen("fondo_login");
     imgMute = PopupSonido::quitarFondoVerde(PopupSonido::cargarImagen("sonido_mute"), true);
     rectBocina = QRectF(0.913, 0.023, 0.074, 0.132);
 
-    QWidget* cajaLogin = new QWidget(this);
-    cajaLogin->setGeometry(297, 266, 430, 232);
+    cajaLogin = new QWidget(this);
     if (imgFondo.isNull()) {
         cajaLogin->setStyleSheet("background-color: #5c3317; border: 4px solid #e5a93c; border-radius: 10px;");
     } else {
@@ -30,12 +29,12 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     }
 
     QVBoxLayout* layoutCaja = new QVBoxLayout(cajaLogin);
-    layoutCaja->setContentsMargins(24, 12, 24, 10);
-    layoutCaja->setSpacing(5);
+    layoutCaja->setContentsMargins(28, 18, 28, 14);
+    layoutCaja->setSpacing(6);
 
-    QString estiloLabel = "color: #fff2cc; font-weight: bold; font-size: 13px; background: transparent;";
-    QString estiloInput = "QLineEdit{ background-color: #2b1709; color: white; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 8px; font-size: 13px; }";
-    QString estiloBoton = "QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 5px 12px; font-size: 12px; }"
+    QString estiloLabel = "color: #fff2cc; font-weight: bold; font-size: 15px; background: transparent;";
+    QString estiloInput = "QLineEdit{ background-color: #2b1709; color: white; border: 2px solid #e5a93c; border-radius: 6px; padding: 6px 10px; font-size: 14px; }";
+    QString estiloBoton = "QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 7px 14px; font-size: 13px; }"
                           "QPushButton:hover{ background-color: #d68535; }";
 
     QLabel* lblUser = new QLabel("Usuario:", cajaLogin);
@@ -54,7 +53,7 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     txtPassword->setStyleSheet(estiloInput);
 
     btnVerPassword = new QPushButton("Ver", cajaLogin);
-    btnVerPassword->setFixedWidth(72);
+    btnVerPassword->setFixedWidth(82);
     btnVerPassword->setStyleSheet(estiloBoton);
 
     filaPass->addWidget(txtPassword);
@@ -62,7 +61,7 @@ VentanaLogin::VentanaLogin(QWidget* parent)
 
     lblMensaje = new QLabel("", cajaLogin);
     lblMensaje->setAlignment(Qt::AlignCenter);
-    lblMensaje->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 12px; background: transparent;");
+    lblMensaje->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 13px; background: transparent;");
 
     QHBoxLayout* filaBotones = new QHBoxLayout();
     btnIngresar = new QPushButton("INICIAR SESION", cajaLogin);
@@ -74,8 +73,9 @@ VentanaLogin::VentanaLogin(QWidget* parent)
 
     QLabel* lblDemo = new QLabel("Cuentas demo (clave 1234): cadete | teniente | almirante | corsario", cajaLogin);
     lblDemo->setAlignment(Qt::AlignCenter);
-    lblDemo->setStyleSheet("color: #d9c3a3; font-size: 10px; background: transparent;");
+    lblDemo->setStyleSheet("color: #d9c3a3; font-size: 12px; background: transparent;");
 
+    layoutCaja->addStretch();
     layoutCaja->addWidget(lblUser);
     layoutCaja->addWidget(txtUsuario);
     layoutCaja->addWidget(lblPass);
@@ -83,6 +83,13 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     layoutCaja->addWidget(lblMensaje);
     layoutCaja->addLayout(filaBotones);
     layoutCaja->addWidget(lblDemo);
+    layoutCaja->addStretch();
+
+    btnSalirApp = new QPushButton("Salir", this);
+    btnSalirApp->setStyleSheet(estiloBoton);
+    connect(btnSalirApp, &QPushButton::clicked, this, []() {
+        QApplication::quit();
+    });
 
     popupSonido = new PopupSonido(audio, this);
     connect(popupSonido, &PopupSonido::volumenCambiado, this, [this]() {
@@ -94,12 +101,31 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     connect(btnRegistrar, &QPushButton::clicked, this, &VentanaLogin::intentarRegistro);
     connect(txtPassword, &QLineEdit::returnPressed, this, &VentanaLogin::intentarLogin);
 
+    actualizarLayoutProporcional();
     audio->iniciarMusicaPirates();
 }
 
 VentanaLogin::~VentanaLogin() {
     delete ventanaMenu;
     delete gestorCuentas;
+}
+
+void VentanaLogin::actualizarLayoutProporcional() {
+    cajaLogin->setGeometry(
+        static_cast<int>(width() * 0.290),
+        static_cast<int>(height() * 0.462),
+        static_cast<int>(width() * 0.420),
+        static_cast<int>(height() * 0.403)
+        );
+    btnSalirApp->setGeometry(20, 20, 100, 36);
+    if (popupSonido != nullptr) {
+        popupSonido->setGeometry(0, 0, width(), height());
+    }
+}
+
+void VentanaLogin::resizeEvent(QResizeEvent* event) {
+    QMainWindow::resizeEvent(event);
+    actualizarLayoutProporcional();
 }
 
 QRect VentanaLogin::obtenerRectBocina() const {
@@ -137,11 +163,8 @@ void VentanaLogin::mouseMoveEvent(QMouseEvent* event) {
     }
 
     bool nuevoHover = obtenerRectBocina().contains(event->pos());
-    if (nuevoHover) {
-        setCursor(Qt::PointingHandCursor);
-    } else {
-        unsetCursor();
-    }
+    if (nuevoHover) setCursor(Qt::PointingHandCursor);
+    else unsetCursor();
 
     if (nuevoHover != hoverBocina) {
         hoverBocina = nuevoHover;
@@ -158,6 +181,15 @@ void VentanaLogin::mousePressEvent(QMouseEvent* event) {
         audio->reproducirClic();
         popupSonido->abrir();
     }
+}
+
+void VentanaLogin::keyPressEvent(QKeyEvent* event) {
+    if (event->key() == Qt::Key_Escape) {
+        if (popupSonido->isVisible()) popupSonido->hide();
+        else QApplication::quit();
+        return;
+    }
+    QMainWindow::keyPressEvent(event);
 }
 
 void VentanaLogin::alternarVerPassword() {
@@ -220,9 +252,9 @@ void VentanaLogin::abrirMenuPrincipal() {
         txtPassword->clear();
         lblMensaje->setText("");
         this->update();
-        this->show();
+        this->showFullScreen();
     });
 
     this->hide();
-    ventanaMenu->show();
+    ventanaMenu->showFullScreen();
 }

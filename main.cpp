@@ -7,11 +7,11 @@
 #include <QApplication>
 #include "ventanalogin.h"
 
-int main(int argc, char* argv[]){
+int main(int argc, char* argv[]) {
     QApplication app(argc, argv);
 
     VentanaLogin login;
-    login.show();
+    login.showFullScreen();
 
     return app.exec();
 }

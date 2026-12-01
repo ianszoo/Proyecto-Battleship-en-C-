@@ -7,6 +7,8 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QCloseEvent>
+#include <QResizeEvent>
+#include <QShowEvent>
 #include <QPixmap>
 #include "jugador.h"
 #include "enemigo.h"
@@ -43,6 +45,8 @@ private:
     EscenaTablero* escenaEnemigo;
     QGraphicsView* vistaJugador;
     QGraphicsView* vistaEnemigo;
+    QWidget* panelCentro;
+    QWidget* barraInferior;
 
     QLabel* lblNivelTitulo;
     QLabel* lblEstado;
@@ -68,9 +72,12 @@ private:
     void iniciarTurnoEnemigo(const QString& mensaje);
     void actualizarEtiquetas();
     void actualizarPreviewDespliegue();
+    void actualizarLayoutProporcional();
 
 protected:
     void paintEvent(QPaintEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
 
 private slots:

@@ -37,38 +37,38 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     }
 
     setWindowTitle("Batalla Naval - Combate");
-    setFixedSize(1024, 576);
+    setMinimumSize(1024, 576);
 
-    QString estiloPanel = "background-color: rgba(43, 23, 9, 215); color: #fff2cc; font-weight: bold; border: 2px solid #e5a93c; border-radius: 6px; padding: 4px;";
-    QString estiloBoton = "QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 5px 8px; font-size: 11px; }"
+    QString estiloPanel = "background-color: rgba(43, 23, 9, 215); color: #fff2cc; font-weight: bold; font-size: 11px; border: 2px solid #e5a93c; border-radius: 6px; padding: 3px;";
+    QString estiloBoton = "QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 5px 6px; font-size: 11px; }"
                           "QPushButton:hover{ background-color: #d68535; }"
                           "QPushButton:disabled{ background-color: #3d2412; color: #8c7b6b; border-color: #6b5340; }";
 
-    // Radar Enemigo a la izquierda ("Enemy Field") y Flota Propia a la derecha ("Your Field")
     vistaEnemigo = new QGraphicsView(this);
-    vistaEnemigo->setGeometry(30, 114, 396, 396);
     vistaEnemigo->setFrameShape(QFrame::NoFrame);
     vistaEnemigo->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     vistaEnemigo->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaEnemigo->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    vistaEnemigo->setContentsMargins(0, 0, 0, 0);
     vistaEnemigo->setMouseTracking(true);
     vistaEnemigo->setStyleSheet("background: transparent;");
 
     vistaJugador = new QGraphicsView(this);
-    vistaJugador->setGeometry(598, 114, 396, 396);
     vistaJugador->setFrameShape(QFrame::NoFrame);
     vistaJugador->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     vistaJugador->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaJugador->setAlignment(Qt::AlignLeft | Qt::AlignTop);
+    vistaJugador->setContentsMargins(0, 0, 0, 0);
     vistaJugador->setMouseTracking(true);
     vistaJugador->setStyleSheet("background: transparent;");
 
-    // Panel tactico central
-    QWidget* panelCentro = new QWidget(this);
-    panelCentro->setGeometry(432, 114, 160, 396);
-    panelCentro->setStyleSheet("background-color: rgba(30, 16, 6, 210); border: 2px solid #e5a93c; border-radius: 8px;");
+    // Panel central entre los dos marcos de madera
+    panelCentro = new QWidget(this);
+    panelCentro->setStyleSheet("background-color: rgba(25, 13, 5, 200); border: 2px solid #e5a93c; border-radius: 8px;");
 
     QVBoxLayout* layoutCentro = new QVBoxLayout(panelCentro);
-    layoutCentro->setContentsMargins(8, 10, 8, 10);
-    layoutCentro->setSpacing(7);
+    layoutCentro->setContentsMargins(6, 8, 6, 8);
+    layoutCentro->setSpacing(6);
 
     lblNivelTitulo = new QLabel(panelCentro);
     lblNivelTitulo->setAlignment(Qt::AlignCenter);
@@ -80,9 +80,9 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     lblEstado->setWordWrap(true);
     lblEstado->setStyleSheet(estiloPanel);
 
-    lblTiempo = new QLabel("Tiempo: 20s", panelCentro);
+    lblTiempo = new QLabel("20s", panelCentro);
     lblTiempo->setAlignment(Qt::AlignCenter);
-    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
 
     lblFlotaEstado = new QLabel("Flota: 0/0", panelCentro);
     lblFlotaEstado->setAlignment(Qt::AlignCenter);
@@ -93,11 +93,11 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     lblRacha->setAlignment(Qt::AlignCenter);
     lblRacha->setStyleSheet("color: #7ee8ff; font-weight: bold; font-size: 11px; border: none; background: transparent;");
 
-    btnRotar = new QPushButton("Rotar: Horizontal", panelCentro);
-    btnAleatorio = new QPushButton("Colocar Aleatorio", panelCentro);
-    btnAtaqueNormal = new QPushButton("Disparo Normal", panelCentro);
-    btnAtaqueCruz = new QPushButton("Ataque Cruz (0)", panelCentro);
-    btnAtaqueSonar = new QPushButton("Sonar 3x3 (0)", panelCentro);
+    btnRotar = new QPushButton("Rotar: Horiz.", panelCentro);
+    btnAleatorio = new QPushButton("Aleatorio", panelCentro);
+    btnAtaqueNormal = new QPushButton("Normal", panelCentro);
+    btnAtaqueCruz = new QPushButton("Cruz (0)", panelCentro);
+    btnAtaqueSonar = new QPushButton("Sonar (0)", panelCentro);
 
     btnRotar->setStyleSheet(estiloBoton);
     btnAleatorio->setStyleSheet(estiloBoton);
@@ -117,17 +117,16 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     layoutCentro->addWidget(btnAtaqueSonar);
     layoutCentro->addStretch();
 
-    // Barra inferior de estadisticas y acciones
-    QWidget* barraInferior = new QWidget(this);
-    barraInferior->setGeometry(30, 520, 964, 44);
+    // Barra inferior sobre la cubierta de madera
+    barraInferior = new QWidget(this);
     barraInferior->setStyleSheet("background-color: rgba(30, 16, 6, 220); border: 2px solid #e5a93c; border-radius: 8px;");
 
     QHBoxLayout* layoutInf = new QHBoxLayout(barraInferior);
-    layoutInf->setContentsMargins(12, 4, 12, 4);
+    layoutInf->setContentsMargins(14, 4, 14, 4);
     layoutInf->setSpacing(10);
 
     lblEstadisticas = new QLabel("Disparos: 0 | Aciertos: 0 | Puntos: 0", barraInferior);
-    lblEstadisticas->setStyleSheet("color: #fff2cc; font-weight: bold; font-size: 12px; border: none; background: transparent;");
+    lblEstadisticas->setStyleSheet("color: #fff2cc; font-weight: bold; font-size: 13px; border: none; background: transparent;");
 
     btnSonido = new QPushButton("Sonido", barraInferior);
     btnGuardarSalir = new QPushButton("Guardar y Salir", barraInferior);
@@ -180,6 +179,7 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     } else {
         iniciarNivel(nivelInicial);
     }
+    actualizarLayoutProporcional();
 }
 
 VentanaJuego::~VentanaJuego() {
@@ -189,6 +189,86 @@ VentanaJuego::~VentanaJuego() {
     }
     delete jugador;
     delete tableroEnemigo;
+}
+
+void VentanaJuego::actualizarLayoutProporcional() {
+    double xL = 0.116, xR = 0.568, wGrid = 0.320;
+    double yTop = 0.264, hGrid = 0.541;
+    double xCentro = 0.456, wCentro = 0.082;
+
+    if (nivelActual == 1) {
+        xL = 0.127;
+        xR = 0.588;
+        wGrid = 0.316;
+        yTop = 0.285;
+        hGrid = 0.542;
+        xCentro = 0.453;
+        wCentro = 0.094;
+    } else if (nivelActual == 2) {
+        xL = 0.116;
+        xR = 0.568;
+        wGrid = 0.320;
+        yTop = 0.264;
+        hGrid = 0.541;
+        xCentro = 0.456;
+        wCentro = 0.082;
+    } else {
+        xL = 0.114;
+        xR = 0.564;
+        wGrid = 0.334;
+        yTop = 0.273;
+        hGrid = 0.549;
+        xCentro = 0.456;
+        wCentro = 0.076;
+    }
+
+    vistaEnemigo->setGeometry(
+        static_cast<int>(width() * xL),
+        static_cast<int>(height() * yTop),
+        static_cast<int>(width() * wGrid),
+        static_cast<int>(height() * hGrid)
+        );
+    vistaJugador->setGeometry(
+        static_cast<int>(width() * xR),
+        static_cast<int>(height() * yTop),
+        static_cast<int>(width() * wGrid),
+        static_cast<int>(height() * hGrid)
+        );
+    panelCentro->setGeometry(
+        static_cast<int>(width() * xCentro),
+        static_cast<int>(height() * yTop),
+        static_cast<int>(width() * wCentro),
+        static_cast<int>(height() * hGrid)
+        );
+    barraInferior->setGeometry(
+        static_cast<int>(width() * 0.030),
+        static_cast<int>(height() * 0.880),
+        static_cast<int>(width() * 0.940),
+        static_cast<int>(height() * 0.088)
+        );
+    if (popupSonido != nullptr) {
+        popupSonido->setGeometry(0, 0, width(), height());
+    }
+
+    if (escenaEnemigo != nullptr && vistaEnemigo->viewport()->width() > 0 && vistaEnemigo->viewport()->height() > 0) {
+        vistaEnemigo->resetTransform();
+        vistaEnemigo->scale(vistaEnemigo->viewport()->width() / 400.0,
+                            vistaEnemigo->viewport()->height() / 400.0);
+    }
+    if (escenaJugador != nullptr && vistaJugador->viewport()->width() > 0 && vistaJugador->viewport()->height() > 0) {
+        vistaJugador->resetTransform();
+        vistaJugador->scale(vistaJugador->viewport()->width() / 400.0,
+                            vistaJugador->viewport()->height() / 400.0);
+    }
+}
+void VentanaJuego::resizeEvent(QResizeEvent* event) {
+    QMainWindow::resizeEvent(event);
+    actualizarLayoutProporcional();
+}
+
+void VentanaJuego::showEvent(QShowEvent* event) {
+    QMainWindow::showEvent(event);
+    actualizarLayoutProporcional();
 }
 
 void VentanaJuego::paintEvent(QPaintEvent* event) {
@@ -259,7 +339,7 @@ void VentanaJuego::iniciarNivel(int nivel) {
     btnRotar->setEnabled(true);
     btnAleatorio->setEnabled(true);
     btnGuardarSalir->setEnabled(false);
-    btnRotar->setText("Rotar: Horizontal");
+    btnRotar->setText("Rotar: Horiz.");
 
     bool mostrarEspecial = cfg.tieneAtaqueEspecial;
     lblRacha->setVisible(mostrarEspecial);
@@ -270,6 +350,7 @@ void VentanaJuego::iniciarNivel(int nivel) {
     actualizarPreviewDespliegue();
     escenaEnemigo->actualizarVista();
     actualizarEtiquetas();
+    actualizarLayoutProporcional();
     update();
 }
 
@@ -446,6 +527,7 @@ bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta) {
     escenaJugador->actualizarVista();
     escenaEnemigo->actualizarVista();
     comenzarCombate();
+    actualizarLayoutProporcional();
     update();
     return true;
 }
@@ -454,7 +536,7 @@ void VentanaJuego::rotarBarco() {
     if (faseCombate) return;
     if (audio != nullptr) audio->reproducirClic();
     jugador->rotarOrientacion();
-    btnRotar->setText(jugador->siesHorizontal() ? "Rotar: Horizontal" : "Rotar: Vertical");
+    btnRotar->setText(jugador->siesHorizontal() ? "Rotar: Horiz." : "Rotar: Vert.");
     actualizarPreviewDespliegue();
 }
 
@@ -591,7 +673,7 @@ void VentanaJuego::manejarClicEnemigo(int fila, int col) {
         return;
     }
 
-    QString msg = (res == 3) ? "¡Mina marina!\n3x3 revelado" : "Turno del Enemigo...";
+    QString msg = (res == 3) ? "¡Mina marina!\n3x3 revelado" : "Turno Enemigo";
     iniciarTurnoEnemigo(msg);
 }
 
@@ -601,15 +683,15 @@ void VentanaJuego::tickTimer() {
     if (!turnoJugador) return;
 
     segundosRestantes--;
-    lblTiempo->setText(QString("Tiempo: %1s").arg(segundosRestantes));
+    lblTiempo->setText(QString("%1s").arg(segundosRestantes));
     if (segundosRestantes <= 5) {
-        lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; border: 2px solid #ff4d4d; border-radius: 6px; padding: 4px;");
+        lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; border: 2px solid #ff4d4d; border-radius: 6px; padding: 3px;");
     } else {
-        lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
+        lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
     }
 
     if (segundosRestantes <= 0) {
-        iniciarTurnoEnemigo("¡Tiempo agotado!\nTurno Enemigo...");
+        iniciarTurnoEnemigo("Tiempo agotado");
     }
 }
 
@@ -644,7 +726,7 @@ void VentanaJuego::procesarDisparoIA(int fila, int col) {
 
     turnoJugador = true;
     segundosRestantes = tiempoPorNivel(nivelActual);
-    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
     timerTurno->start(1000);
     actualizarEtiquetas();
 }
@@ -652,16 +734,16 @@ void VentanaJuego::procesarDisparoIA(int fila, int col) {
 void VentanaJuego::actualizarEtiquetas() {
     Naves* naveActual = jugador->getNavePorColocar();
     if (!faseCombate && naveActual != nullptr) {
-        lblEstado->setText(QString("Coloca %1\n(%2 celdas)")
+        lblEstado->setText(QString("Coloca:\n%1 (%2)")
                                .arg(naveActual->getNombre())
                                .arg(naveActual->getTamano()));
     } else if (turnoJugador) {
-        if (modoAtaque == 1) lblEstado->setText("ATAQUE CRUZ\nElige objetivo");
-        else if (modoAtaque == 2) lblEstado->setText("SONAR 3x3\nElige zona");
-        else lblEstado->setText("¡Tu Turno!\nDispara a la izq.");
+        if (modoAtaque == 1) lblEstado->setText("CRUZ listo");
+        else if (modoAtaque == 2) lblEstado->setText("SONAR listo");
+        else lblEstado->setText("¡Tu Turno!");
     }
 
-    lblTiempo->setText(QString("Tiempo: %1s").arg(segundosRestantes));
+    lblTiempo->setText(QString("%1s").arg(segundosRestantes));
     lblEstadisticas->setText(QString("Disparos: %1 | Aciertos: %2 (%3%) | Pts: %4 | Tiempo Total: %5s")
                                  .arg(jugador->getDisparosRealizados())
                                  .arg(jugador->getDisparosAcertados())
@@ -676,8 +758,8 @@ void VentanaJuego::actualizarEtiquetas() {
 
     int cargas = jugador->getCargasEspeciales();
     lblRacha->setText(QString("Racha: %1/3").arg(jugador->getRachaHits()));
-    btnAtaqueCruz->setText(QString("Ataque Cruz (%1)").arg(cargas));
-    btnAtaqueSonar->setText(QString("Sonar 3x3 (%1)").arg(cargas));
+    btnAtaqueCruz->setText(QString("Cruz (%1)").arg(cargas));
+    btnAtaqueSonar->setText(QString("Sonar (%1)").arg(cargas));
     btnAtaqueCruz->setEnabled(faseCombate && turnoJugador && jugador->tieneAtaqueEspecial());
     btnAtaqueSonar->setEnabled(faseCombate && turnoJugador && jugador->tieneAtaqueEspecial());
 }

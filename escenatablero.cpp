@@ -14,16 +14,18 @@ EscenaTablero::EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* par
     : QGraphicsScene(parent),
     tablero(tablero),
     esRadarEnemigo(esRadarEnemigo),
-    offsetX(24.0),
-    offsetY(24.0),
-    tamAreaGrid(358.0),
+    offsetX(0.0),
+    offsetY(0.0),
+    anchoGrid(400.0),
+    altoGrid(400.0),
     hoverFila(-1),
     hoverCol(-1),
     previewActivo(false),
     previewTam(0),
     previewHorizontal(true) {
 
-    setSceneRect(0, 0, 392, 392);
+    setSceneRect(0, 0, 400, 400);
+    actualizarGeometriaInterna();
 
     imgPortaaviones = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("portaaviones"));
     imgAcorazado = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("acorazado"));
@@ -31,23 +33,19 @@ EscenaTablero::EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* par
     imgSubmarino = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("submarino"));
     imgDestructor = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("destructor"));
 
-    if (imgDestructor.isNull()) {
-        imgDestructor = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("bote2"));
-    }
-    if (imgCrucero.isNull()) {
-        imgCrucero = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("bote3"));
-    }
-    if (imgPortaaviones.isNull()) {
-        imgPortaaviones = PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen("bote5"));
-    }
-
     actualizarVista();
 }
 
+void EscenaTablero::actualizarGeometriaInterna() {
+    offsetX = 0.0;
+    offsetY = 0.0;
+    anchoGrid = 400.0;
+    altoGrid = 400.0;
+}
 void EscenaTablero::obtenerDimensionesCelda(double& wCelda, double& hCelda) const {
     int n = (tablero != nullptr) ? tablero->getN() : 10;
-    wCelda = tamAreaGrid / n;
-    hCelda = tamAreaGrid / n;
+    wCelda = anchoGrid / n;
+    hCelda = altoGrid / n;
 }
 
 QPixmap EscenaTablero::obtenerSpriteNave(const Naves* nave) const {
@@ -162,9 +160,7 @@ void EscenaTablero::dibujarNave(const Naves* nave, double wCelda, double hCelda,
 
 void EscenaTablero::actualizarVista() {
     clear();
-
-    // Fondo oceanico nautico
-    addRect(0, 0, 392, 392, QPen(QColor(229, 169, 60), 2), QBrush(QColor(10, 42, 82, 235)));
+    actualizarGeometriaInterna();
 
     if (tablero == nullptr) return;
 
@@ -172,65 +168,49 @@ void EscenaTablero::actualizarVista() {
     double wCelda = 0.0, hCelda = 0.0;
     obtenerDimensionesCelda(wCelda, hCelda);
 
-    // Fondo interior de la cuadricula
-    addRect(offsetX, offsetY, tamAreaGrid, tamAreaGrid,
-            QPen(QColor(120, 200, 255, 160), 2),
-            QBrush(QColor(16, 70, 130, 230)));
+    // Fondo transparente para que se vea exactamente la cuadricula del nivel
+    addRect(0, 0, 400, 400, QPen(Qt::NoPen), QBrush(QColor(10, 45, 95, 25)));
 
-    // Coordenadas (A..N arriba, 1..n izquierda)
-    QFont fontCoord("Arial", (n >= 14) ? 7 : 9, QFont::Bold);
-    for (int i = 0; i < n; i++) {
-        QGraphicsTextItem* lblCol = addText(QString(QChar('A' + i)), fontCoord);
-        lblCol->setDefaultTextColor(QColor(255, 226, 138));
-        lblCol->setPos(offsetX + i * wCelda + wCelda * 0.25, 2);
-
-        QGraphicsTextItem* lblFila = addText(QString::number(i + 1), fontCoord);
-        lblFila->setDefaultTextColor(QColor(255, 226, 138));
-        lblFila->setPos(2, offsetY + i * hCelda + hCelda * 0.15);
-    }
-
-    // Dibujar naves propias, o naves enemigas unicamente cuando ya estan hundidas
+    // Naves propias, o enemigas solo cuando ya estan hundidas
     int cantNaves = tablero->getCantidadNaves();
     for (int i = 0; i < cantNaves; i++) {
         Naves* nave = tablero->getNave(i);
         if (nave == nullptr || !nave->estaColocada()) continue;
 
-        if (!esRadarEnemigo) {
+        if (!esRadarEnemigo || nave->estaHundida()) {
             dibujarNave(nave, wCelda, hCelda, nave->estaHundida());
-        } else if (nave->estaHundida()) {
-            dibujarNave(nave, wCelda, hCelda, true);
         }
     }
 
-    // Cuadricula y marcadores de disparo/minas/revelacion
+    // Celdas y marcadores
     for (int f = 0; f < n; f++) {
         for (int c = 0; c < n; c++) {
             double x = offsetX + c * wCelda;
             double y = offsetY + f * hCelda;
             char est = tablero->getEstado(f, c);
 
-            addRect(x, y, wCelda, hCelda, QPen(QColor(100, 185, 255, 95)), QBrush(Qt::NoBrush));
+            addRect(x, y, wCelda, hCelda, QPen(QColor(150, 215, 255, 45)), QBrush(Qt::NoBrush));
 
             if (esRadarEnemigo && tablero->estaRevelada(f, c)) {
                 if (est == 'B') {
                     addRect(x + 2, y + 2, wCelda - 4, hCelda - 4,
                             QPen(QColor(255, 215, 0), 2, Qt::DashLine),
-                            QBrush(QColor(255, 175, 0, 135)));
+                            QBrush(QColor(255, 175, 0, 145)));
                 } else if (est == '~') {
                     addRect(x + 1, y + 1, wCelda - 2, hCelda - 2,
                             QPen(QColor(0, 220, 255, 110)),
-                            QBrush(QColor(0, 200, 255, 50)));
+                            QBrush(QColor(0, 200, 255, 55)));
                 }
             }
 
             if (tablero->estaMinaDetonada(f, c)) {
                 addEllipse(x + 4, y + 4, wCelda - 8, hCelda - 8,
                            QPen(QColor(255, 215, 0), 2),
-                           QBrush(QColor(170, 60, 220, 170)));
+                           QBrush(QColor(170, 60, 220, 180)));
             } else if (est == 'O') {
                 addEllipse(x + wCelda * 0.28, y + hCelda * 0.28, wCelda * 0.44, hCelda * 0.44,
                            QPen(QColor(220, 245, 255), 1.5),
-                           QBrush(QColor(170, 225, 255, 150)));
+                           QBrush(QColor(170, 225, 255, 165)));
             } else if (est == 'X') {
                 if (tablero->casillaHundida(f, c)) {
                     addRect(x + 1, y + 1, wCelda - 2, hCelda - 2,
@@ -241,17 +221,17 @@ void EscenaTablero::actualizarVista() {
                 } else {
                     addEllipse(x + 4, y + 4, wCelda - 8, hCelda - 8,
                                QPen(QColor(255, 220, 40), 2),
-                               QBrush(QColor(225, 35, 35, 205)));
+                               QBrush(QColor(225, 35, 35, 210)));
                 }
             }
         }
     }
 
-    // Previsualizacion al pasar el mouse
+    // Preview al pasar el mouse
     if (!esRadarEnemigo && previewActivo && previewTam > 0 && hoverFila != -1 && hoverCol != -1) {
         bool valida = tablero->validarNave(hoverFila, hoverCol, previewTam, previewHorizontal);
         QColor colorBorde = valida ? QColor(80, 255, 120) : QColor(255, 70, 70);
-        QColor colorRelleno = valida ? QColor(50, 220, 100, 110) : QColor(230, 50, 50, 120);
+        QColor colorRelleno = valida ? QColor(50, 220, 100, 120) : QColor(230, 50, 50, 125);
 
         for (int k = 0; k < previewTam; k++) {
             int f = previewHorizontal ? hoverFila : hoverFila + k;
@@ -265,6 +245,6 @@ void EscenaTablero::actualizarVista() {
     } else if (esRadarEnemigo && hoverFila != -1 && hoverCol != -1) {
         addRect(offsetX + hoverCol * wCelda + 1, offsetY + hoverFila * hCelda + 1,
                 wCelda - 2, hCelda - 2,
-                QPen(QColor(255, 230, 90), 2), QBrush(QColor(255, 230, 90, 40)));
+                QPen(QColor(255, 230, 90), 2), QBrush(QColor(255, 230, 90, 45)));
     }
 }

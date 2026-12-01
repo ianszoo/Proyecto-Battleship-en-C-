@@ -15,7 +15,8 @@ private:
 
     double offsetX;
     double offsetY;
-    double tamAreaGrid;
+    double anchoGrid;
+    double altoGrid;
 
     int hoverFila;
     int hoverCol;
@@ -29,6 +30,7 @@ private:
     QPixmap imgSubmarino;
     QPixmap imgDestructor;
 
+    void actualizarGeometriaInterna();
     void obtenerDimensionesCelda(double& wCelda, double& hCelda) const;
     QPixmap obtenerSpriteNave(const Naves* nave) const;
     void dibujarNave(const Naves* nave, double wCelda, double hCelda, bool hundida);

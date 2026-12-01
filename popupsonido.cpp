@@ -209,64 +209,64 @@ QPixmap PopupSonido::limpiarFondoSprite(const QPixmap& origen) {
     int h = img.height();
     if (w <= 0 || h <= 0) return origen;
 
-    QRgb esquina = img.pixel(0, 0);
-    if (qAlpha(esquina) > 10) {
-        int bgR = qRed(esquina);
-        int bgG = qGreen(esquina);
-        int bgB = qBlue(esquina);
-
-        int total = w * h;
-        bool* visitado = new bool[total];
-        int* qx = new int[total];
-        int* qy = new int[total];
-        for (int i = 0; i < total; i++) {
-            *(visitado + i) = false;
-        }
-
-        int head = 0;
-        int tail = 0;
-
-        auto intentarEncolar = [&](int x, int y) {
-            if (x < 0 || x >= w || y < 0 || y >= h) return;
-            int idx = y * w + x;
-            if (*(visitado + idx)) return;
-            QRgb px = img.pixel(x, y);
-            int r = qRed(px), g = qGreen(px), b = qBlue(px);
-            int diff = qAbs(r - bgR) + qAbs(g - bgG) + qAbs(b - bgB);
-            bool esVerde = (g > r + 18 && g > b + 18);
-            if (diff <= 55 || esVerde || qAlpha(px) <= 10) {
-                *(visitado + idx) = true;
-                *(qx + tail) = x;
-                *(qy + tail) = y;
-                tail++;
-            }
-        };
-
-        for (int x = 0; x < w; x++) {
-            intentarEncolar(x, 0);
-            intentarEncolar(x, h - 1);
-        }
-        for (int y = 0; y < h; y++) {
-            intentarEncolar(0, y);
-            intentarEncolar(w - 1, y);
-        }
-
-        while (head < tail) {
-            int cx = *(qx + head);
-            int cy = *(qy + head);
-            head++;
-            img.setPixel(cx, cy, qRgba(0, 0, 0, 0));
-
-            intentarEncolar(cx + 1, cy);
-            intentarEncolar(cx - 1, cy);
-            intentarEncolar(cx, cy + 1);
-            intentarEncolar(cx, cy - 1);
-        }
-
-        delete[] visitado;
-        delete[] qx;
-        delete[] qy;
+    int total = w * h;
+    bool* visitado = new bool[total];
+    int* qx = new int[total];
+    int* qy = new int[total];
+    for (int i = 0; i < total; i++) {
+        *(visitado + i) = false;
     }
+
+    int head = 0;
+    int tail = 0;
+
+    auto esFondoCheckerboardOVerde = [](QRgb px) -> bool {
+        if (qAlpha(px) <= 10) return true;
+        int r = qRed(px), g = qGreen(px), b = qBlue(px);
+        int maxC = qMax(r, qMax(g, b));
+        int minC = qMin(r, qMin(g, b));
+        bool esGrisClaroOBlanco = (minC >= 165 && (maxC - minC) <= 32);
+        bool esVerde = (g > r + 18 && g > b + 18);
+        return esGrisClaroOBlanco || esVerde;
+    };
+
+    auto intentarEncolar = [&](int x, int y) {
+        if (x < 0 || x >= w || y < 0 || y >= h) return;
+        if (tail >= total) return;
+        int idx = y * w + x;
+        if (*(visitado + idx)) return;
+        if (esFondoCheckerboardOVerde(img.pixel(x, y))) {
+            *(visitado + idx) = true;
+            *(qx + tail) = x;
+            *(qy + tail) = y;
+            tail++;
+        }
+    };
+
+    for (int x = 0; x < w; x++) {
+        intentarEncolar(x, 0);
+        intentarEncolar(x, h - 1);
+    }
+    for (int y = 0; y < h; y++) {
+        intentarEncolar(0, y);
+        intentarEncolar(w - 1, y);
+    }
+
+    while (head < tail) {
+        int cx = *(qx + head);
+        int cy = *(qy + head);
+        head++;
+        img.setPixel(cx, cy, qRgba(0, 0, 0, 0));
+
+        intentarEncolar(cx + 1, cy);
+        intentarEncolar(cx - 1, cy);
+        intentarEncolar(cx, cy + 1);
+        intentarEncolar(cx, cy - 1);
+    }
+
+    delete[] visitado;
+    delete[] qx;
+    delete[] qy;
 
     int minX = w, minY = h, maxX = -1, maxY = -1;
     for (int y = 0; y < h; y++) {

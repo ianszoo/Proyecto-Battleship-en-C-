@@ -1,13 +1,21 @@
 <RCC>
     <qresource prefix="/new/prefix1">
-        <file>imagenes/bote2.png</file>
-        <file>imagenes/bote3.png</file>
-        <file>imagenes/bote5.png</file>
-        <file>imagenes/Empty Nautical Battleship Grid.png</file>
         <file>imagenes/fondo_ranking.png</file>
         <file>imagenes/menu_principal.png</file>
         <file>imagenes/popup_sonido.png</file>
         <file>imagenes/sonido_mute.png</file>
         <file>imagenes/fondo_login.png</file>
+        <file>imagenes/acorazado.png</file>
+        <file>imagenes/crucero.png</file>
+        <file>imagenes/destructor.png</file>
+        <file>imagenes/MenuInicial.jpeg</file>
+        <file>imagenes/nivel1.png</file>
+        <file>imagenes/nivel2.png</file>
+        <file>imagenes/nivel3.png</file>
+        <file>imagenes/NivelesImg.png</file>
+        <file>imagenes/Pirate Battleship_ Enemy and Your Fields.png</file>
+        <file>imagenes/Pirates of the Caribbean At Worlds End Game - Soundtrack 01 - MirekS Czech (512p).mp4</file>
+        <file>imagenes/portaaviones.png</file>
+        <file>imagenes/submarino.png</file>
     </qresource>
 </RCC>

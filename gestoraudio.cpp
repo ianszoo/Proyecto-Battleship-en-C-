@@ -1,10 +1,18 @@
 #include "gestoraudio.h"
 #include <QUrl>
 #include <QFile>
+#include <QFileInfo>
 #include <QDir>
 #include <QDirIterator>
 #include <QCoreApplication>
+#include <QStandardPaths>
+#include <QTimer>
 #include <QDebug>
+
+#if QT_VERSION >= QT_VERSION_CHECK(6, 2, 0)
+#include <QMediaDevices>
+#include <QAudioDevice>
+#endif
 
 GestorAudio::GestorAudio(QObject* parent)
     : QObject(parent),
@@ -19,13 +27,37 @@ GestorAudio::GestorAudio(QObject* parent)
     musicaCargada(false) {
 
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#if QT_VERSION >= QT_VERSION_CHECK(6, 2, 0)
+    salidaMusica = new QAudioOutput(QMediaDevices::defaultAudioOutput(), this);
+    qDebug() << "Dispositivo de audio:" << QMediaDevices::defaultAudioOutput().description();
+#else
     salidaMusica = new QAudioOutput(this);
+#endif
     salidaMusica->setMuted(false);
     reproductorMusica->setAudioOutput(salidaMusica);
     reproductorMusica->setLoops(QMediaPlayer::Infinite);
+
+    connect(reproductorMusica, &QMediaPlayer::errorOccurred, this, [](QMediaPlayer::Error err, const QString& msg) {
+        qDebug() << "ERROR QMediaPlayer:" << err << msg;
+    });
+    connect(reproductorMusica, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus st) {
+        qDebug() << "MediaStatus:" << st;
+        if ((st == QMediaPlayer::LoadedMedia || st == QMediaPlayer::BufferedMedia) &&
+            !musicaSilenciada && volumenMusica > 0 &&
+            reproductorMusica->playbackState() != QMediaPlayer::PlayingState) {
+            reproductorMusica->play();
+        }
+    });
+    connect(reproductorMusica, &QMediaPlayer::playbackStateChanged, this, [](QMediaPlayer::PlaybackState state) {
+        qDebug() << "PlaybackState:" << state;
+    });
 #else
+    connect(reproductorMusica, QOverload<QMediaPlayer::Error>::of(&QMediaPlayer::error), this, [this](QMediaPlayer::Error err) {
+        qDebug() << "ERROR QMediaPlayer:" << err << reproductorMusica->errorString();
+    });
     connect(reproductorMusica, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus estado) {
-        if (estado == QMediaPlayer::EndOfMedia && !musicaSilenciada && volumenMusica > 0) {
+        if ((estado == QMediaPlayer::LoadedMedia || estado == QMediaPlayer::EndOfMedia) &&
+            !musicaSilenciada && volumenMusica > 0) {
             reproductorMusica->play();
         }
     });
@@ -60,7 +92,7 @@ void GestorAudio::cargarEfecto(QSoundEffect* efecto, const QString& nombreArchiv
     QString bases[2] = { QCoreApplication::applicationDirPath(), QDir::currentPath() };
     for (int b = 0; b < 2; b++) {
         QDir dir(bases[b]);
-        for (int niv = 0; niv < 5; niv++) {
+        for (int niv = 0; niv < 6; niv++) {
             QString sub[2] = { dir.filePath("sonidos"), dir.filePath("imagenes") };
             for (int s = 0; s < 2; s++) {
                 QString ruta = sub[s] + "/" + nombreArchivo;
@@ -75,40 +107,35 @@ void GestorAudio::cargarEfecto(QSoundEffect* efecto, const QString& nombreArchiv
 }
 
 QString GestorAudio::buscarRutaMusica() const {
-    const char* rutasQrc[] = {
-        ":/new/prefix1/sonidos/musica.mp3",
-        ":/new/prefix1/sonidos/pirates.mp3",
-        ":/new/prefix1/imagenes/musica.mp3"
+    auto esArchivoNoImagen = [](const QString& ruta) -> bool {
+        QString lower = ruta.toLower();
+        if (lower.endsWith(".png") || lower.endsWith(".jpg") || lower.endsWith(".jpeg") ||
+            lower.endsWith(".bmp") || lower.endsWith(".gif") || lower.endsWith(".webp") ||
+            lower.endsWith(".qrc") || lower.endsWith(".txt") || lower.endsWith(".cpp") ||
+            lower.endsWith(".h") || lower.endsWith("clic.wav") || lower.endsWith("agua.wav") ||
+            lower.endsWith("impacto.wav")) {
+            return false;
+        }
+        if (lower.contains("pirates") || lower.contains("caribbean") || lower.contains("musica") || lower.contains("sound")) {
+            return true;
+        }
+        return lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg") ||
+               lower.endsWith(".m4a") || lower.endsWith(".aac") || lower.endsWith(".wma") ||
+               lower.endsWith(".flac") || lower.endsWith(".opus") || lower.endsWith(".webm");
     };
-    for (int i = 0; i < 3; i++) {
-        if (QFile::exists(rutasQrc[i])) {
-            return QString(rutasQrc[i]);
-        }
-    }
 
-    QDirIterator itQrc(":/new/prefix1", QDirIterator::Subdirectories);
-    while (itQrc.hasNext()) {
-        QString archivo = itQrc.next();
-        QString lower = archivo.toLower();
-        if ((lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg")) &&
-            (lower.contains("pirates") || lower.contains("musica") || lower.contains("sound"))) {
-            return archivo;
-        }
-    }
-
+    // 1. Buscar en disco (carpetas imagenes / sonidos)
     QString bases[2] = { QCoreApplication::applicationDirPath(), QDir::currentPath() };
     for (int b = 0; b < 2; b++) {
         QDir dir(bases[b]);
-        for (int niv = 0; niv < 5; niv++) {
+        for (int niv = 0; niv < 6; niv++) {
             QString sub[2] = { dir.filePath("imagenes"), dir.filePath("sonidos") };
             for (int s = 0; s < 2; s++) {
                 if (QDir(sub[s]).exists()) {
                     QDirIterator it(sub[s], QDir::Files);
                     while (it.hasNext()) {
                         QString f = it.next();
-                        QString lower = f.toLower();
-                        if ((lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg")) &&
-                            (lower.contains("pirates") || lower.contains("musica"))) {
+                        if (esArchivoNoImagen(f)) {
                             return f;
                         }
                     }
@@ -118,32 +145,60 @@ QString GestorAudio::buscarRutaMusica() const {
         }
     }
 
+    // 2. Buscar en recursos embebidos (:/...)
+    QDirIterator itQrc(":/", QDirIterator::Subdirectories);
+    while (itQrc.hasNext()) {
+        QString archivo = itQrc.next();
+        if (archivo.startsWith(":/qt-project.org")) continue;
+        if (esArchivoNoImagen(archivo)) {
+            return archivo;
+        }
+    }
+
     return "";
 }
 
 void GestorAudio::iniciarMusica(const QString& ruta) {
-    if (!QFile::exists(ruta)) {
+    QString rutaObjetivo = ruta;
+    if (!QFile::exists(rutaObjetivo)) {
+        rutaObjetivo = buscarRutaMusica();
+    }
+    if (rutaObjetivo.isEmpty() || !QFile::exists(rutaObjetivo)) {
+        qDebug() << "MUSICA: No se encontro archivo de audio en disco ni en recursos.";
         return;
     }
 
-    QUrl url = ruta.startsWith(":/") ? QUrl("qrc" + ruta) : QUrl::fromLocalFile(ruta);
+    QString rutaReproducible = rutaObjetivo;
+    if (rutaObjetivo.startsWith(":/")) {
+        QFileInfo info(rutaObjetivo);
+        QString ext = info.suffix().isEmpty() ? "mp3" : info.suffix();
+        QString tempDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
+        QString tempRuta = tempDir + "/battleship_pirates_bgm." + ext;
+
+        QFile::remove(tempRuta);
+        if (QFile::copy(rutaObjetivo, tempRuta)) {
+            QFile::setPermissions(tempRuta, QFile::ReadOwner | QFile::WriteOwner);
+            rutaReproducible = tempRuta;
+        }
+    }
+
+    QUrl url = rutaReproducible.startsWith(":/") ? QUrl("qrc" + rutaReproducible) : QUrl::fromLocalFile(rutaReproducible);
+    qDebug() << "MUSICA cargando:" << url << "Tamano bytes:" << QFileInfo(rutaReproducible).size();
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     reproductorMusica->setSource(url);
 #else
     reproductorMusica->setMedia(url);
 #endif
     musicaCargada = true;
-    aplicarVolumenMusica();
+
+    QTimer::singleShot(150, this, [this]() {
+        aplicarVolumenMusica();
+    });
 }
 
 void GestorAudio::iniciarMusicaPirates() {
-    QString ruta = buscarRutaMusica();
-    if (!ruta.isEmpty()) {
-        qDebug() << "Musica cargada desde:" << ruta;
-        iniciarMusica(ruta);
-    } else {
-        qDebug() << "No se encontro el archivo de musica de Pirates of the Caribbean.";
-    }
+    iniciarMusica("");
 }
 
 void GestorAudio::aplicarVolumenMusica() {
