@@ -6,11 +6,13 @@
 #include <cstdlib>
 #include <ctime>
 
-VentanaJuego::VentanaJuego(QWidget* parent)
+VentanaJuego::VentanaJuego(GestorAudio* audio, Ranking* ranking, int nivelInicial, QWidget* parent)
     : QMainWindow(parent),
     jugador(new Jugador("Lider")),
     tableroEnemigo(nullptr),
     enemigoIA(new Enemigo(this)),
+    audio(audio),
+    ranking(ranking),
     faseCombate(false),
     turnoJugador(false),
     timerTurno(new QTimer(this)),
@@ -32,12 +34,14 @@ VentanaJuego::VentanaJuego(QWidget* parent)
     lblEstadisticas=new QLabel("Disparos: 0 | Aciertos: 0",this);
     btnRotar=new QPushButton("Rotar: Horizontal",this);
     btnAleatorio=new QPushButton("Colocar Aleatorio",this);
+    btnVolver=new QPushButton("Menu",this);
 
     barraSuperior->addWidget(lblEstado);
     barraSuperior->addWidget(lblTiempo);
     barraSuperior->addWidget(lblEstadisticas);
     barraSuperior->addWidget(btnRotar);
     barraSuperior->addWidget(btnAleatorio);
+    barraSuperior->addWidget(btnVolver);
     layoutPrincipal->addLayout(barraSuperior);
 
     QHBoxLayout* zonaTableros=new QHBoxLayout();
@@ -54,10 +58,11 @@ VentanaJuego::VentanaJuego(QWidget* parent)
 
     connect(btnRotar,&QPushButton::clicked,this,&VentanaJuego::rotarBarco);
     connect(btnAleatorio,&QPushButton::clicked,this,&VentanaJuego::despliegueAleatorio);
+    connect(btnVolver,&QPushButton::clicked,this,&VentanaJuego::close);
     connect(timerTurno,&QTimer::timeout,this,&VentanaJuego::tickTimer);
     connect(enemigoIA,&Enemigo::disparoCalculado,this,&VentanaJuego::procesarDisparoIA);
 
-    iniciarNivel(2);
+    iniciarNivel(nivelInicial);
 }
 
 VentanaJuego::~VentanaJuego(){
@@ -67,6 +72,15 @@ VentanaJuego::~VentanaJuego(){
     }
     delete jugador;
     delete tableroEnemigo;
+}
+
+void VentanaJuego::closeEvent(QCloseEvent* event){
+    timerTurno->stop();
+    if(enemigoIA!=nullptr){
+        enemigoIA->cancelarTurno();
+    }
+    emit volverAlMenu();
+    event->accept();
 }
 
 void VentanaJuego::iniciarNivel(int nivel){
@@ -115,6 +129,7 @@ void VentanaJuego::rotarBarco(){
     if(faseCombate){
         return;
     }
+    if(audio!=nullptr) audio->reproducirClic();
     jugador->rotarOrientacion();
     btnRotar->setText(jugador->siesHorizontal() ? "Rotar: Horizontal":"Rotar: Vertical");
 }
@@ -123,6 +138,7 @@ void VentanaJuego::despliegueAleatorio(){
     if(faseCombate){
         return;
     }
+    if(audio!=nullptr) audio->reproducirClic();
     jugador->colocarFlotaRandom();
     escenaJugador->actualizarVista();
     comenzarCombate();
@@ -134,6 +150,7 @@ void VentanaJuego::manejarClicJugador(int fila, int col){
     }
 
     if(jugador->colocarNave(fila,col)){
+        if(audio!=nullptr) audio->reproducirClic();
         escenaJugador->actualizarVista();
 
         if(jugador->flotaCompletada()){
@@ -176,6 +193,11 @@ void VentanaJuego::manejarClicEnemigo(int fila, int col){
         return;
     }
 
+    if(audio!=nullptr){
+        if(res==1 || res==2) audio->reproducirImpacto();
+        else audio->reproducirAgua();
+    }
+
     escenaEnemigo->actualizarVista();
     actualizarEtiquetas();
 
@@ -184,6 +206,9 @@ void VentanaJuego::manejarClicEnemigo(int fila, int col){
         turnoJugador=false;
         timerTurno->stop();
         lblEstado->setText("¡Victoria!");
+        if(ranking!=nullptr){
+            ranking->agregarRegistro(*jugador);
+        }
         QMessageBox::information(this,"¡Victoria!","Has hundido toda la flota enemiga.");
         return;
     }
@@ -211,6 +236,11 @@ void VentanaJuego::procesarDisparoIA(int fila, int col){
 
     int res=jugador->getTablero()->disparar(fila,col);
     enemigoIA->registrarResultadoDisparo(fila,col,res);
+
+    if(audio!=nullptr){
+        if(res==1 || res==2) audio->reproducirImpacto();
+        else audio->reproducirAgua();
+    }
 
     escenaJugador->actualizarVista();
 

@@ -4,5 +4,9 @@
         <file>imagenes/bote3.png</file>
         <file>imagenes/bote5.png</file>
         <file>imagenes/Empty Nautical Battleship Grid.png</file>
+        <file>imagenes/fondo_ranking.png</file>
+        <file>imagenes/menu_principal.png</file>
+        <file>imagenes/popup_sonido.png</file>
+        <file>imagenes/sonido_mute.png</file>
     </qresource>
 </RCC>
