@@ -26,6 +26,9 @@ add_executable(Battleship
     ranking.h ranking.cpp
     gestoraudio.h gestoraudio.cpp
     ventanamenu.h ventanamenu.cpp
+    gestorcuentas.h gestorcuentas.cpp
+    ventanalogin.h ventanalogin.cpp
+    popupsonido.h popupsonido.cpp
 )
 
 target_link_libraries(Battleship PRIVATE

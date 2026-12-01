@@ -9,6 +9,7 @@ struct RegistroRanking{
     double punteria;
     int barcosHundidos;
     int nivel;
+    double mejorTiempo;
 };
 
 class Ranking{
@@ -24,8 +25,8 @@ public:
 
     void ordenar(int tam);
     bool entrarAlRanking(int puntaje) const;
-    bool agregarRegistro(const Jugador &jugador);
-    bool agregarRegistro(std::string nombre, int puntaje, double punteria, int barcosHundidos, int nivel);
+    bool agregarRegistro(const Jugador &jugador, double tiempoVictoria=0.0);
+    bool agregarRegistro(std::string nombre, int puntaje, double punteria, int barcosHundidos, int nivel, double mejorTiempo=0.0);
     void limpiar();
 
     bool guardar() const;

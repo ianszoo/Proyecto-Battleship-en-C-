@@ -75,23 +75,23 @@ void Tablero::cargarFlotaNivel(int nivel){
     }
 
     if(nivel==1){
-        agregarNave(new Naves("Cruiser",3));
+        agregarNave(new Naves("Crucero",3));
         agregarNave(new Naves("Submarino",3));
-        agregarNave(new Naves("Destroyer",2));
+        agregarNave(new Naves("Destructor",2));
     }else if(nivel==2){
-        agregarNave(new Naves("Carrier",5));
-        agregarNave(new Naves("Battleship",4));
-        agregarNave(new Naves("Cruiser",3));
+        agregarNave(new Naves("Portaaviones",5));
+        agregarNave(new Naves("Acorazado",4));
+        agregarNave(new Naves("Crucero",3));
         agregarNave(new Naves("Submarino",3));
-        agregarNave(new Naves("Destroyer",2));
+        agregarNave(new Naves("Destructor",2));
     }else{
-        agregarNave(new Naves("Carrier",5));
-        agregarNave(new Naves("Battleship",4));
-        agregarNave(new Naves("Cruiser 1",3));
-        agregarNave(new Naves("Cruiser 2",3));
+        agregarNave(new Naves("Portaaviones",5));
+        agregarNave(new Naves("Acorazado",4));
+        agregarNave(new Naves("Crucero 1",3));
+        agregarNave(new Naves("Crucero 2",3));
         agregarNave(new Naves("Submarino",3));
-        agregarNave(new Naves("Destroyer 1",2));
-        agregarNave(new Naves("Destroyer 2",2));
+        agregarNave(new Naves("Destructor 1",2));
+        agregarNave(new Naves("Destructor 2",2));
     }
 }
 
@@ -121,6 +121,20 @@ char Tablero::getEstado(int fila, int col) const{
     return celdas[fila][col].estado;
 }
 
+int Tablero::getIdBarco(int fila, int col) const{
+    if(!coordenadaValida(fila,col)){
+        return -1;
+    }
+    return celdas[fila][col].idBarco;
+}
+
+bool Tablero::tieneMina(int fila, int col) const{
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
+    return celdas[fila][col].hayMina;
+}
+
 bool Tablero::casillaHundida(int fila, int col) const{
     if(!coordenadaValida(fila,col)){
         return false;
@@ -137,6 +151,16 @@ bool Tablero::estaRevelada(int fila, int col) const{
         return false;
     }
     return celdas[fila][col].revelada;
+}
+
+void Tablero::cargarEstadoCasilla(int fila, int col, char estado, int idBarco, bool hayMina, bool revelada){
+    if(!coordenadaValida(fila,col)){
+        return;
+    }
+    celdas[fila][col].estado=estado;
+    celdas[fila][col].idBarco=idBarco;
+    celdas[fila][col].hayMina=hayMina;
+    celdas[fila][col].revelada=revelada;
 }
 
 bool Tablero::agregarNave(Naves* nave){

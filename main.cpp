@@ -5,13 +5,13 @@
 //PROYECTO BATTLESHIP POR IAN Y DAVID SUAZO
 
 #include <QApplication>
-#include "ventanamenu.h"
+#include "ventanalogin.h"
 
 int main(int argc, char* argv[]){
     QApplication app(argc, argv);
 
-    VentanaMenu menu;
-    menu.show();
+    VentanaLogin login;
+    login.show();
 
     return app.exec();
 }

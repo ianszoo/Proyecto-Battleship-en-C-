@@ -51,6 +51,21 @@ void Jugador::configurarNivel(int nivel){
     tablero->cargarFlotaNivel(nivelActual);
 }
 
+void Jugador::restaurarPartida(Tablero* tableroCargado, int nivel, int navesCol, int dispRealizados, int dispHit, int hundidos, int puntaje, int racha, int cargas){
+    liberarTablero();
+    tablero=tableroCargado;
+    nivelActual=nivel;
+    maxNaves=(tablero!=nullptr) ? tablero->getCantidadNaves():0;
+    navesColocadas=navesCol;
+    esHorizontal=true;
+    disparosRealizados=dispRealizados;
+    disparosHit=dispHit;
+    barcosHundidos=hundidos;
+    ptj=puntaje;
+    rachaAciertos=racha;
+    cargasEspeciales=cargas;
+}
+
 bool Jugador::agregarNave(Naves* nave){
     if(tablero==nullptr || nave==nullptr){
         return false;
@@ -225,45 +240,16 @@ void Jugador::setNombre(const string &nombre){
     }
 }
 
-string Jugador::getNombre() const{
-    return nombre;
-}
-
-Tablero* Jugador::getTablero() const{
-    return tablero;
-}
-
-int Jugador::getNivelActual() const{
-    return nivelActual;
-}
-
-int Jugador::getMaxNaves() const{
-    return maxNaves;
-}
-
-int Jugador::getNavesColocadas() const{
-    return navesColocadas;
-}
-
-bool Jugador::siesHorizontal() const{
-    return esHorizontal;
-}
-
-int Jugador::getDisparosRealizados() const{
-    return disparosRealizados;
-}
-
-int Jugador::getDisparosAcertados() const{
-    return disparosHit;
-}
-
-int Jugador::getBarcosHundidos() const{
-    return barcosHundidos;
-}
-
-int Jugador::getPuntaje() const{
-    return ptj;
-}
+string Jugador::getNombre() const{ return nombre; }
+Tablero* Jugador::getTablero() const{ return tablero; }
+int Jugador::getNivelActual() const{ return nivelActual; }
+int Jugador::getMaxNaves() const{ return maxNaves; }
+int Jugador::getNavesColocadas() const{ return navesColocadas; }
+bool Jugador::siesHorizontal() const{ return esHorizontal; }
+int Jugador::getDisparosRealizados() const{ return disparosRealizados; }
+int Jugador::getDisparosAcertados() const{ return disparosHit; }
+int Jugador::getBarcosHundidos() const{ return barcosHundidos; }
+int Jugador::getPuntaje() const{ return ptj; }
 
 double Jugador::getPorcentajePunteria() const{
     if(disparosRealizados==0){
@@ -272,14 +258,6 @@ double Jugador::getPorcentajePunteria() const{
     return (disparosHit*100.0)/disparosRealizados;
 }
 
-int Jugador::getRachaHits() const{
-    return rachaAciertos;
-}
-
-int Jugador::getCargasEspeciales() const{
-    return cargasEspeciales;
-}
-
-bool Jugador::tieneAtaqueEspecial() const{
-    return (nivelActual==3 && cargasEspeciales>0);
-}
+int Jugador::getRachaHits() const{ return rachaAciertos; }
+int Jugador::getCargasEspeciales() const{ return cargasEspeciales; }
+bool Jugador::tieneAtaqueEspecial() const{ return (nivelActual==3 && cargasEspeciales>0); }

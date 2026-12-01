@@ -30,6 +30,7 @@ public:
     ~Jugador();
 
     void configurarNivel(int nivel);
+    void restaurarPartida(Tablero* tableroCargado, int nivel, int navesCol, int dispRealizados, int dispHit, int hundidos, int puntaje, int racha, int cargas);
     void reiniciarStats();
     bool agregarNave(Naves *nave);
     bool colocarNave(int fila, int col);

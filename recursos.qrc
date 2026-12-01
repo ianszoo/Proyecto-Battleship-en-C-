@@ -8,5 +8,6 @@
         <file>imagenes/menu_principal.png</file>
         <file>imagenes/popup_sonido.png</file>
         <file>imagenes/sonido_mute.png</file>
+        <file>imagenes/fondo_login.png</file>
     </qresource>
 </RCC>

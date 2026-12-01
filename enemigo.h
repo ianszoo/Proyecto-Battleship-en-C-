@@ -79,6 +79,7 @@ public:
 
     void configurarNivel(int nuevoNivel, Tablero* tableroJugador);
     void reiniciar();
+    void sincronizarDesdeTablero(Tablero* tableroJugador);
     void cancelarTurno();
 
     void registrarResultadoDisparo(int fila, int col, int resultado);

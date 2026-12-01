@@ -6,9 +6,10 @@
 #include <QRectF>
 #include <QWidget>
 #include <QLabel>
-#include <QSlider>
 #include <QPushButton>
 #include "gestoraudio.h"
+#include "gestorcuentas.h"
+#include "popupsonido.h"
 #include "ranking.h"
 #include "ventanajuego.h"
 
@@ -16,9 +17,11 @@ class VentanaMenu : public QMainWindow{
     Q_OBJECT
 
 private:
+    GestorCuentas* cuentas;
     GestorAudio* audio;
     Ranking* ranking;
     VentanaJuego* ventanaJuego;
+    PopupSonido* popupSonido;
 
     bool mostrandoRanking;
     int botonHover;
@@ -26,7 +29,6 @@ private:
     QPixmap imgMenu;
     QPixmap imgRanking;
     QPixmap imgMute;
-    QPixmap imgPopupSonido;
 
     QRectF rectJugar;
     QRectF rectRanking;
@@ -34,21 +36,21 @@ private:
     QRectF rectBocina;
     QRectF rectVolver;
 
-    QWidget* overlaySonido;
-    QLabel* panelSonido;
-    QLabel* lblMusica;
-    QLabel* lblEfectos;
-    QSlider* sliderMusica;
-    QSlider* sliderEfectos;
-    QPushButton* btnMuteMusica;
-    QPushButton* btnMuteEfectos;
-    QPushButton* btnCerrarSonido;
+    QLabel* lblUsuarioActivo;
+    QPushButton* btnCerrarSesion;
 
-    QPixmap quitarFondoVerde(const QPixmap& origen, bool recortar);
+    QWidget* overlayNiveles;
+    QPushButton* btnNivel1;
+    QPushButton* btnNivel2;
+    QPushButton* btnNivel3;
+    QPushButton* btnCerrarNiveles;
+
     QRect obtenerRectAbsoluto(const QRectF& rel) const;
-    void crearPopupSonido();
-    void actualizarControlesSonido();
+    void crearBarraUsuario();
+    void actualizarBarraUsuario();
+    void crearPopupNiveles();
     void abrirNiveles();
+    void iniciarPartida(int nivel, bool cargarGuardada);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
@@ -56,8 +58,11 @@ protected:
     void mousePressEvent(QMouseEvent* event) override;
 
 public:
-    explicit VentanaMenu(QWidget* parent=nullptr);
+    explicit VentanaMenu(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, QWidget* parent=nullptr);
     ~VentanaMenu() override;
+
+signals:
+    void cerrarSesionSolicitado();
 };
 
 #endif

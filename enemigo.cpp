@@ -327,6 +327,42 @@ Coordenada Enemigo::calcularDisparoNivel1(){
     return elegida;
 }
 
+void Enemigo::sincronizarDesdeTablero(Tablero* tableroJugador){
+    if(tableroJugador==nullptr || registroRadar==nullptr){
+        return;
+    }
+
+    tableroObjetivo=tableroJugador;
+    pilaObjetivos.limpiar();
+
+    for(int i=0; i<cantidadBarcosNivel; i++){
+        Naves* nave=tableroJugador->getNave(i);
+        if(nave!=nullptr){
+            *(barcosVivos+i)=!nave->estaHundida();
+        }
+    }
+
+    for(int i=0; i<n; i++){
+        for(int j=0; j<n; j++){
+            char est=tableroJugador->getEstado(i,j);
+            if(est=='O'){
+                *(*(registroRadar+i)+j)=1;
+            }else if(est=='X'){
+                *(*(registroRadar+i)+j)=tableroJugador->casillaHundida(i,j) ? 3:2;
+            }else{
+                *(*(registroRadar+i)+j)=0;
+            }
+        }
+    }
+
+    if(nivel>=2 && hayImpactosPendientes()){
+        estadoActual=EstadoIA::DESTRUCCION;
+        reconstruirPilaDesdeImpactos();
+    }else{
+        estadoActual=EstadoIA::CAZA;
+    }
+}
+
 Coordenada Enemigo::calcularDisparoNivel2(){
     if(estadoActual==EstadoIA::DESTRUCCION){
         Coordenada objetivo;

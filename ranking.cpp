@@ -52,15 +52,16 @@ bool Ranking::entrarAlRanking(int puntaje) const{
     return (puntaje>puntajeMin);
 }
 
-bool Ranking::agregarRegistro(const Jugador &jugador){
+bool Ranking::agregarRegistro(const Jugador &jugador, double tiempoVictoria){
     return agregarRegistro(jugador.getNombre(),
                            jugador.getPuntaje(),
                            jugador.getPorcentajePunteria(),
                            jugador.getBarcosHundidos(),
-                           jugador.getNivelActual());
+                           jugador.getNivelActual(),
+                           tiempoVictoria);
 }
 
-bool Ranking::agregarRegistro(string nombre, int puntaje, double punteria, int barcosHundidos, int nivel){
+bool Ranking::agregarRegistro(string nombre, int puntaje, double punteria, int barcosHundidos, int nivel, double mejorTiempo){
     if(registros==nullptr || !entrarAlRanking(puntaje)){
         return false;
     }
@@ -71,6 +72,7 @@ bool Ranking::agregarRegistro(string nombre, int puntaje, double punteria, int b
     nuevo.punteria=punteria;
     nuevo.barcosHundidos=barcosHundidos;
     nuevo.nivel=nivel;
+    nuevo.mejorTiempo=mejorTiempo;
 
     if(cantidad<capacidadMax){
         *(registros+cantidad)=nuevo;
@@ -96,7 +98,7 @@ bool Ranking::guardar() const{
     }
     for(int i=0; i<cantidad; i++){
         RegistroRanking r=*(registros+i);
-        archivo<<r.nombre<<"|"<<r.puntaje<<"|"<<r.punteria<<"|"<<r.barcosHundidos<<"|"<<r.nivel<<"\n";
+        archivo<<r.nombre<<"|"<<r.puntaje<<"|"<<r.punteria<<"|"<<r.barcosHundidos<<"|"<<r.nivel<<"|"<<r.mejorTiempo<<"\n";
     }
     archivo.close();
     return true;
@@ -127,6 +129,11 @@ bool Ranking::cargar(){
         r.barcosHundidos=atoi(campo.c_str());
         if(!getline(ss,campo,'|')) continue;
         r.nivel=atoi(campo.c_str());
+        if(getline(ss,campo,'|')){
+            r.mejorTiempo=atof(campo.c_str());
+        }else{
+            r.mejorTiempo=0.0;
+        }
 
         *(registros+cantidad)=r;
         cantidad++;
@@ -143,7 +150,7 @@ int Ranking::getCantidad() const{
 
 RegistroRanking Ranking::getRegistro(int indice) const{
     if(registros==nullptr || indice<0 || indice>=cantidad){
-        return {"",0,0.0,0,1};
+        return {"",0,0.0,0,1,0.0};
     }
     return *(registros+indice);
 }

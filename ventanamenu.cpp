@@ -1,14 +1,14 @@
 #include "ventanamenu.h"
 #include <QPainter>
 #include <QMouseEvent>
-#include <QImage>
 #include <QVBoxLayout>
-#include <QHBoxLayout>
+#include <QMessageBox>
 #include <QFont>
 
-VentanaMenu::VentanaMenu(QWidget* parent)
+VentanaMenu::VentanaMenu(GestorCuentas* cuentas, GestorAudio* audioExterno, QWidget* parent)
     : QMainWindow(parent),
-    audio(new GestorAudio(this)),
+    cuentas(cuentas),
+    audio(audioExterno),
     ranking(new Ranking(10,"ranking.txt")),
     ventanaJuego(nullptr),
     mostrandoRanking(false),
@@ -18,10 +18,14 @@ VentanaMenu::VentanaMenu(QWidget* parent)
     setFixedSize(1024,576);
     setMouseTracking(true);
 
+    if(audio==nullptr){
+        audio=new GestorAudio(this);
+        audio->iniciarMusica(":/new/prefix1/sonidos/musica.mp3");
+    }
+
     imgMenu=QPixmap(":/new/prefix1/imagenes/menu_principal.png");
     imgRanking=QPixmap(":/new/prefix1/imagenes/fondo_ranking.png");
-    imgMute=quitarFondoVerde(QPixmap(":/new/prefix1/imagenes/sonido_mute.png"),true);
-    imgPopupSonido=quitarFondoVerde(QPixmap(":/new/prefix1/imagenes/popup_sonido.png"),true);
+    imgMute=PopupSonido::quitarFondoVerde(QPixmap(":/new/prefix1/imagenes/sonido_mute.png"),true);
 
     rectJugar=QRectF(0.362,0.481,0.281,0.108);
     rectRanking=QRectF(0.362,0.618,0.281,0.108);
@@ -29,47 +33,18 @@ VentanaMenu::VentanaMenu(QWidget* parent)
     rectBocina=QRectF(0.913,0.023,0.074,0.132);
     rectVolver=QRectF(0.385,0.856,0.230,0.124);
 
-    crearPopupSonido();
-    audio->iniciarMusica(":/new/prefix1/sonidos/musica.mp3");
+    crearBarraUsuario();
+    crearPopupNiveles();
+
+    popupSonido=new PopupSonido(audio,this);
+    connect(popupSonido,&PopupSonido::volumenCambiado,this,[this](){
+        update();
+    });
 }
 
 VentanaMenu::~VentanaMenu(){
     delete ventanaJuego;
     delete ranking;
-}
-
-QPixmap VentanaMenu::quitarFondoVerde(const QPixmap& origen, bool recortar){
-    if(origen.isNull()){
-        return origen;
-    }
-
-    QImage img=origen.toImage().convertToFormat(QImage::Format_ARGB32);
-    int minX=img.width();
-    int minY=img.height();
-    int maxX=-1;
-    int maxY=-1;
-
-    for(int y=0; y<img.height(); y++){
-        for(int x=0; x<img.width(); x++){
-            QRgb px=img.pixel(x,y);
-            int r=qRed(px);
-            int g=qGreen(px);
-            int b=qBlue(px);
-            if(g>r+18 && g>b+18){
-                img.setPixel(x,y,qRgba(0,0,0,0));
-            }else{
-                if(x<minX) minX=x;
-                if(y<minY) minY=y;
-                if(x>maxX) maxX=x;
-                if(y>maxY) maxY=y;
-            }
-        }
-    }
-
-    if(recortar && minX<=maxX && minY<=maxY){
-        img=img.copy(minX,minY,maxX-minX+1,maxY-minY+1);
-    }
-    return QPixmap::fromImage(img);
 }
 
 QRect VentanaMenu::obtenerRectAbsoluto(const QRectF& rel) const{
@@ -79,141 +54,141 @@ QRect VentanaMenu::obtenerRectAbsoluto(const QRectF& rel) const{
                  static_cast<int>(rel.height()*height()));
 }
 
-void VentanaMenu::crearPopupSonido(){
-    overlaySonido=new QWidget(this);
-    overlaySonido->setObjectName("overlaySonido");
-    overlaySonido->setGeometry(0,0,width(),height());
-    overlaySonido->setStyleSheet("#overlaySonido{ background-color: rgba(0, 0, 0, 165); }");
+void VentanaMenu::crearBarraUsuario(){
+    lblUsuarioActivo=new QLabel(this);
+    lblUsuarioActivo->setGeometry(14,12,340,30);
+    lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 200); color: #fff2cc; font-weight: bold; font-size: 12px; border: 2px solid #e5a93c; border-radius: 5px; padding: 2px 8px;");
 
-    QVBoxLayout* layoutFondo=new QVBoxLayout(overlaySonido);
-    layoutFondo->setAlignment(Qt::AlignCenter);
+    btnCerrarSesion=new QPushButton("Cambiar Cuenta",this);
+    btnCerrarSesion->setGeometry(14,46,120,26);
+    btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 11px; border: 2px solid #f4c552; border-radius: 5px; }"
+                                   "QPushButton:hover{ background-color: #d68535; }");
 
-    panelSonido=new QLabel(overlaySonido);
-    panelSonido->setFixedSize(560,360);
-    panelSonido->setScaledContents(true);
-
-    if(!imgPopupSonido.isNull()){
-        panelSonido->setPixmap(imgPopupSonido);
-        panelSonido->setStyleSheet("background: transparent;");
-    }else{
-        panelSonido->setStyleSheet("background-color: #5c3317; border: 4px solid #e5a93c; border-radius: 10px;");
-    }
-
-    QVBoxLayout* layoutControles=new QVBoxLayout(panelSonido);
-    layoutControles->setContentsMargins(75,92,75,38);
-    layoutControles->setSpacing(10);
-
-    QString estiloTexto="color: #fff2cc; font-weight: bold; font-size: 16px; background: transparent;";
-    QString estiloBoton="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 6px 12px; }"
-                          "QPushButton:hover{ background-color: #d68535; }";
-    QString estiloSlider="QSlider::groove:horizontal{ height: 10px; background: #2b1709; border: 1px solid #f4c552; border-radius: 5px; }"
-                           "QSlider::sub-page:horizontal{ background: #e5a93c; border-radius: 5px; }"
-                           "QSlider::handle:horizontal{ background: #ffd86b; border: 2px solid #5c3317; width: 20px; margin: -6px 0; border-radius: 10px; }";
-
-    QHBoxLayout* filaMusica=new QHBoxLayout();
-    lblMusica=new QLabel(panelSonido);
-    lblMusica->setStyleSheet(estiloTexto);
-    btnMuteMusica=new QPushButton(panelSonido);
-    btnMuteMusica->setStyleSheet(estiloBoton);
-    filaMusica->addWidget(lblMusica);
-    filaMusica->addStretch();
-    filaMusica->addWidget(btnMuteMusica);
-
-    sliderMusica=new QSlider(Qt::Horizontal,panelSonido);
-    sliderMusica->setRange(0,100);
-    sliderMusica->setStyleSheet(estiloSlider);
-
-    QHBoxLayout* filaEfectos=new QHBoxLayout();
-    lblEfectos=new QLabel(panelSonido);
-    lblEfectos->setStyleSheet(estiloTexto);
-    btnMuteEfectos=new QPushButton(panelSonido);
-    btnMuteEfectos->setStyleSheet(estiloBoton);
-    filaEfectos->addWidget(lblEfectos);
-    filaEfectos->addStretch();
-    filaEfectos->addWidget(btnMuteEfectos);
-
-    sliderEfectos=new QSlider(Qt::Horizontal,panelSonido);
-    sliderEfectos->setRange(0,100);
-    sliderEfectos->setStyleSheet(estiloSlider);
-
-    btnCerrarSonido=new QPushButton("LISTO",panelSonido);
-    btnCerrarSonido->setStyleSheet(estiloBoton);
-    btnCerrarSonido->setFixedWidth(140);
-
-    layoutControles->addLayout(filaMusica);
-    layoutControles->addWidget(sliderMusica);
-    layoutControles->addSpacing(8);
-    layoutControles->addLayout(filaEfectos);
-    layoutControles->addWidget(sliderEfectos);
-    layoutControles->addStretch();
-    layoutControles->addWidget(btnCerrarSonido,0,Qt::AlignCenter);
-
-    layoutFondo->addWidget(panelSonido);
-
-    connect(sliderMusica,&QSlider::valueChanged,this,[this](int val){
-        audio->setVolumenMusica(val);
-        actualizarControlesSonido();
-        update();
-    });
-
-    connect(sliderEfectos,&QSlider::valueChanged,this,[this](int val){
-        audio->setVolumenEfectos(val);
-        actualizarControlesSonido();
-        update();
-    });
-
-    connect(btnMuteMusica,&QPushButton::clicked,this,[this](){
+    connect(btnCerrarSesion,&QPushButton::clicked,this,[this](){
         audio->reproducirClic();
-        audio->alternarMuteMusica();
-        actualizarControlesSonido();
-        update();
+        this->hide();
+        emit cerrarSesionSolicitado();
     });
 
-    connect(btnMuteEfectos,&QPushButton::clicked,this,[this](){
-        audio->alternarMuteEfectos();
-        audio->reproducirClic();
-        actualizarControlesSonido();
-        update();
-    });
-
-    connect(btnCerrarSonido,&QPushButton::clicked,this,[this](){
-        audio->reproducirClic();
-        overlaySonido->hide();
-    });
-
-    actualizarControlesSonido();
-    overlaySonido->hide();
+    actualizarBarraUsuario();
 }
 
-void VentanaMenu::actualizarControlesSonido(){
-    sliderMusica->blockSignals(true);
-    sliderEfectos->blockSignals(true);
+void VentanaMenu::actualizarBarraUsuario(){
+    if(cuentas!=nullptr && cuentas->haySesionActiva()){
+        CuentaUsuario* u=cuentas->getUsuarioActual();
+        lblUsuarioActivo->setText(QString("%1 | Nv.Max: %2 | Wins: %3 | Best: %4")
+                                      .arg(QString::fromStdString(u->nombre))
+                                      .arg(u->nivelDesbloqueado)
+                                      .arg(u->victorias)
+                                      .arg(u->mejorPuntaje));
+        lblUsuarioActivo->show();
+        btnCerrarSesion->show();
+    }else{
+        lblUsuarioActivo->hide();
+        btnCerrarSesion->hide();
+    }
+}
 
-    int volM=audio->estaMusicaSilenciada() ? 0:audio->getVolumenMusica();
-    int volE=audio->estanEfectosSilenciados() ? 0:audio->getVolumenEfectos();
+void VentanaMenu::crearPopupNiveles(){
+    overlayNiveles=new QWidget(this);
+    overlayNiveles->setObjectName("overlayNiveles");
+    overlayNiveles->setGeometry(0,0,width(),height());
+    overlayNiveles->setStyleSheet("#overlayNiveles{ background-color: rgba(0, 0, 0, 165); }");
 
-    sliderMusica->setValue(volM);
-    sliderEfectos->setValue(volE);
+    QVBoxLayout* layoutFondo=new QVBoxLayout(overlayNiveles);
+    layoutFondo->setAlignment(Qt::AlignCenter);
 
-    lblMusica->setText(QString("Musica: %1%").arg(volM));
-    lblEfectos->setText(QString("Efectos: %1%").arg(volE));
+    QWidget* panelNiveles=new QWidget(overlayNiveles);
+    panelNiveles->setFixedSize(460,330);
+    panelNiveles->setStyleSheet("background-color: #5c3317; border: 4px solid #e5a93c; border-radius: 10px;");
 
-    btnMuteMusica->setText(audio->estaMusicaSilenciada() ? "Activar":"Silenciar");
-    btnMuteEfectos->setText(audio->estanEfectosSilenciados() ? "Activar":"Silenciar");
+    QVBoxLayout* layoutNiveles=new QVBoxLayout(panelNiveles);
+    layoutNiveles->setContentsMargins(35,25,35,25);
+    layoutNiveles->setSpacing(12);
 
-    sliderMusica->blockSignals(false);
-    sliderEfectos->blockSignals(false);
+    QLabel* lblTitulo=new QLabel("SELECCIONAR NIVEL",panelNiveles);
+    lblTitulo->setAlignment(Qt::AlignCenter);
+    lblTitulo->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 20px; border: none;");
+
+    QString estiloBtn="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 10px; font-size: 14px; }"
+                        "QPushButton:hover{ background-color: #d68535; }"
+                        "QPushButton:disabled{ background-color: #3d2412; color: #8c7b6b; border-color: #6b5340; }";
+
+    btnNivel1=new QPushButton("Nivel 1: Patrulla Costera (8x8 | 3 barcos | 20s)",panelNiveles);
+    btnNivel2=new QPushButton("Nivel 2: Escuadra Tactica (10x10 | 5 barcos | 15s)",panelNiveles);
+    btnNivel3=new QPushButton("Nivel 3: Guerra Total (14x14 | 7 barcos | 10s)",panelNiveles);
+    btnCerrarNiveles=new QPushButton("VOLVER",panelNiveles);
+
+    btnNivel1->setStyleSheet(estiloBtn);
+    btnNivel2->setStyleSheet(estiloBtn);
+    btnNivel3->setStyleSheet(estiloBtn);
+    btnCerrarNiveles->setStyleSheet(estiloBtn);
+    btnCerrarNiveles->setFixedWidth(140);
+
+    layoutNiveles->addWidget(lblTitulo);
+    layoutNiveles->addWidget(btnNivel1);
+    layoutNiveles->addWidget(btnNivel2);
+    layoutNiveles->addWidget(btnNivel3);
+    layoutNiveles->addWidget(btnCerrarNiveles,0,Qt::AlignCenter);
+
+    layoutFondo->addWidget(panelNiveles);
+
+    connect(btnNivel1,&QPushButton::clicked,this,[this](){
+        audio->reproducirClic();
+        overlayNiveles->hide();
+        iniciarPartida(1,false);
+    });
+    connect(btnNivel2,&QPushButton::clicked,this,[this](){
+        audio->reproducirClic();
+        overlayNiveles->hide();
+        iniciarPartida(2,false);
+    });
+    connect(btnNivel3,&QPushButton::clicked,this,[this](){
+        audio->reproducirClic();
+        overlayNiveles->hide();
+        iniciarPartida(3,false);
+    });
+    connect(btnCerrarNiveles,&QPushButton::clicked,this,[this](){
+        audio->reproducirClic();
+        overlayNiveles->hide();
+    });
+
+    overlayNiveles->hide();
 }
 
 void VentanaMenu::abrirNiveles(){
+    if(cuentas!=nullptr && cuentas->tienePartidaGuardada()){
+        QMessageBox::StandardButton resp=QMessageBox::question(
+            this,
+            "Partida Guardada",
+            "Tienes una partida guardada a medias. ¿Deseas reanudarla?",
+            QMessageBox::Yes | QMessageBox::No
+            );
+        if(resp==QMessageBox::Yes){
+            iniciarPartida(1,true);
+            return;
+        }
+    }
+
+    int nivelMax=(cuentas!=nullptr && cuentas->haySesionActiva()) ? cuentas->getUsuarioActual()->nivelDesbloqueado:3;
+    btnNivel1->setEnabled(true);
+    btnNivel2->setEnabled(nivelMax>=2);
+    btnNivel3->setEnabled(nivelMax>=3);
+    overlayNiveles->raise();
+    overlayNiveles->show();
+}
+
+void VentanaMenu::iniciarPartida(int nivel, bool cargarGuardada){
     if(ventanaJuego!=nullptr){
         delete ventanaJuego;
         ventanaJuego=nullptr;
     }
 
-    ventanaJuego=new VentanaJuego(audio,ranking,2);
+    ventanaJuego=new VentanaJuego(cuentas,audio,ranking,nivel,cargarGuardada);
     connect(ventanaJuego,&VentanaJuego::volverAlMenu,this,[this](){
         ranking->cargar();
+        actualizarBarraUsuario();
+        this->update();
         this->show();
     });
     this->hide();
@@ -240,7 +215,7 @@ void VentanaMenu::paintEvent(QPaintEvent* event){
                             static_cast<int>(height()*0.535));
 
         painter.setPen(QColor(65,35,15));
-        QFont fuenteTitulo("Courier New",10,QFont::Bold);
+        QFont fuenteTitulo("Courier New",9,QFont::Bold);
         painter.setFont(fuenteTitulo);
 
         int y=areaPergamino.top()+18;
@@ -249,29 +224,31 @@ void VentanaMenu::paintEvent(QPaintEvent* event){
         if(ranking->getCantidad()==0){
             painter.drawText(areaPergamino,Qt::AlignCenter,"Sin puntajes\nregistrados aun");
         }else{
-            painter.drawText(areaPergamino.left()+4,y,"#  JUGADOR       PTS");
+            painter.drawText(areaPergamino.left()+4,y,"#  JUGADOR    PTS   T");
             y+=10;
             painter.drawLine(areaPergamino.left(),y,areaPergamino.right(),y);
             y+=22;
 
-            QFont fuenteDatos("Courier New",10,QFont::Bold);
+            QFont fuenteDatos("Courier New",9,QFont::Bold);
             painter.setFont(fuenteDatos);
 
             int maxFilas=(ranking->getCantidad()<10) ? ranking->getCantidad():10;
             for(int i=0; i<maxFilas; i++){
                 RegistroRanking r=ranking->getRegistro(i);
-                QString nom=QString::fromStdString(r.nombre).left(11);
-                QString filaTexto=QString("%1 %2 %3")
+                QString nom=QString::fromStdString(r.nombre).left(9);
+                QString tiempoTxt=(r.mejorTiempo>0.0) ? QString("%1s").arg(static_cast<int>(r.mejorTiempo)):"--";
+                QString filaTexto=QString("%1 %2 %3 %4")
                                         .arg(i+1,2)
-                                        .arg(nom,-11)
-                                        .arg(r.puntaje,5);
+                                        .arg(nom,-9)
+                                        .arg(r.puntaje,4)
+                                        .arg(tiempoTxt,4);
                 painter.drawText(areaPergamino.left()+4,y,filaTexto);
                 y+=altoFila;
             }
         }
     }
 
-    if(botonHover!=0 && !overlaySonido->isVisible()){
+    if(botonHover!=0 && !popupSonido->isVisible() && !overlayNiveles->isVisible()){
         QRect r;
         if(botonHover==1) r=obtenerRectAbsoluto(rectJugar);
         else if(botonHover==2) r=obtenerRectAbsoluto(rectRanking);
@@ -286,7 +263,7 @@ void VentanaMenu::paintEvent(QPaintEvent* event){
 }
 
 void VentanaMenu::mouseMoveEvent(QMouseEvent* event){
-    if(overlaySonido->isVisible()){
+    if(popupSonido->isVisible() || overlayNiveles->isVisible()){
         unsetCursor();
         return;
     }
@@ -317,7 +294,7 @@ void VentanaMenu::mouseMoveEvent(QMouseEvent* event){
 }
 
 void VentanaMenu::mousePressEvent(QMouseEvent* event){
-    if(event->button()!=Qt::LeftButton || overlaySonido->isVisible()){
+    if(event->button()!=Qt::LeftButton || popupSonido->isVisible() || overlayNiveles->isVisible()){
         return;
     }
 
@@ -325,8 +302,7 @@ void VentanaMenu::mousePressEvent(QMouseEvent* event){
 
     if(obtenerRectAbsoluto(rectBocina).contains(pos)){
         audio->reproducirClic();
-        actualizarControlesSonido();
-        overlaySonido->show();
+        popupSonido->abrir();
         return;
     }
 

@@ -31,8 +31,11 @@ public:
     int getCantidadNaves() const;
     Naves* getNave(int indice) const;
     char getEstado(int fila, int col) const;
+    int getIdBarco(int fila, int col) const;
+    bool tieneMina(int fila, int col) const;
     bool casillaHundida(int fila, int col) const;
     bool estaRevelada(int fila, int col) const;
+    void cargarEstadoCasilla(int fila, int col, char estado, int idBarco, bool hayMina, bool revelada);
     bool agregarNave(Naves* nave);
     bool validarNave(int fila, int col, int tam, bool horizontal) const;
     bool colocarNave(int idNave, int fila, int col, bool horizontal);

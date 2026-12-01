@@ -11,6 +11,7 @@
 #include "enemigo.h"
 #include "escenatablero.h"
 #include "gestoraudio.h"
+#include "gestorcuentas.h"
 #include "ranking.h"
 
 class VentanaJuego : public QMainWindow{
@@ -20,14 +21,18 @@ private:
     Jugador* jugador;
     Tablero* tableroEnemigo;
     Enemigo* enemigoIA;
+    GestorCuentas* cuentas;
     GestorAudio* audio;
     Ranking* ranking;
 
+    int nivelActual;
+    int modoAtaque;
     bool faseCombate;
     bool turnoJugador;
 
     QTimer* timerTurno;
     int segundosRestantes;
+    int segundosPartida;
 
     EscenaTablero* escenaJugador;
     EscenaTablero* escenaEnemigo;
@@ -37,11 +42,19 @@ private:
     QLabel* lblEstado;
     QLabel* lblTiempo;
     QLabel* lblEstadisticas;
+    QLabel* lblFlotaEstado;
     QPushButton* btnRotar;
     QPushButton* btnAleatorio;
+    QPushButton* btnAtaqueNormal;
+    QPushButton* btnAtaqueCruz;
+    QPushButton* btnAtaqueSonar;
+    QPushButton* btnGuardarSalir;
     QPushButton* btnVolver;
 
+    int tiempoPorNivel(int nivel) const;
     void iniciarNivel(int nivel);
+    bool guardarPartidaEnArchivo(const std::string& ruta) const;
+    bool cargarPartidaDesdeArchivo(const std::string& ruta);
     void comenzarCombate();
     void iniciarTurnoEnemigo(const QString& mensaje);
     void actualizarEtiquetas();
@@ -54,11 +67,12 @@ private slots:
     void manejarClicEnemigo(int fila, int col);
     void rotarBarco();
     void despliegueAleatorio();
+    void guardarYSalir();
     void tickTimer();
     void procesarDisparoIA(int fila, int col);
 
 public:
-    explicit VentanaJuego(GestorAudio* audio=nullptr, Ranking* ranking=nullptr, int nivelInicial=2, QWidget* parent=nullptr);
+    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audio=nullptr, Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false, QWidget* parent=nullptr);
     ~VentanaJuego() override;
 
 signals:
