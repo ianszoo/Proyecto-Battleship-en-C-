@@ -1,4 +1,6 @@
 #include "ventanajuego.h"
+#include "nivel.h"
+#include <QPainter>
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -26,217 +28,303 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audio, Ranking* 
     segundosRestantes(20),
     segundosPartida(0),
     escenaJugador(nullptr),
-    escenaEnemigo(nullptr){
+    escenaEnemigo(nullptr) {
 
     std::srand(static_cast<unsigned int>(std::time(nullptr)));
 
-    if(cuentas!=nullptr && cuentas->haySesionActiva()){
+    if (cuentas != nullptr && cuentas->haySesionActiva()) {
         jugador->setNombre(cuentas->getUsuarioActual()->nombre);
     }
 
     setWindowTitle("Batalla Naval - Combate");
-    setStyleSheet("background-color: #0b192c; color: white;");
+    setFixedSize(1024, 576);
 
-    QWidget* central=new QWidget(this);
-    QVBoxLayout* layoutPrincipal=new QVBoxLayout(central);
+    QString estiloPanel = "background-color: rgba(43, 23, 9, 215); color: #fff2cc; font-weight: bold; border: 2px solid #e5a93c; border-radius: 6px; padding: 4px;";
+    QString estiloBoton = "QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 5px 8px; font-size: 11px; }"
+                          "QPushButton:hover{ background-color: #d68535; }"
+                          "QPushButton:disabled{ background-color: #3d2412; color: #8c7b6b; border-color: #6b5340; }";
 
-    QHBoxLayout* barraSuperior=new QHBoxLayout();
-    lblEstado=new QLabel("Despliegue",this);
-    lblTiempo=new QLabel("Tiempo: 20s",this);
-    lblEstadisticas=new QLabel("Disparos: 0 | Aciertos: 0",this);
-    lblFlotaEstado=new QLabel("Flota: 0/0",this);
+    // Radar Enemigo a la izquierda ("Enemy Field") y Flota Propia a la derecha ("Your Field")
+    vistaEnemigo = new QGraphicsView(this);
+    vistaEnemigo->setGeometry(30, 114, 396, 396);
+    vistaEnemigo->setFrameShape(QFrame::NoFrame);
+    vistaEnemigo->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaEnemigo->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaEnemigo->setMouseTracking(true);
+    vistaEnemigo->setStyleSheet("background: transparent;");
 
-    btnRotar=new QPushButton("Rotar: Horizontal",this);
-    btnAleatorio=new QPushButton("Colocar Aleatorio",this);
-    btnGuardarSalir=new QPushButton("Guardar y Salir",this);
-    btnVolver=new QPushButton("Menu",this);
+    vistaJugador = new QGraphicsView(this);
+    vistaJugador->setGeometry(598, 114, 396, 396);
+    vistaJugador->setFrameShape(QFrame::NoFrame);
+    vistaJugador->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaJugador->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    vistaJugador->setMouseTracking(true);
+    vistaJugador->setStyleSheet("background: transparent;");
 
-    barraSuperior->addWidget(lblEstado);
-    barraSuperior->addWidget(lblTiempo);
-    barraSuperior->addWidget(lblEstadisticas);
-    barraSuperior->addWidget(lblFlotaEstado);
-    barraSuperior->addWidget(btnRotar);
-    barraSuperior->addWidget(btnAleatorio);
-    barraSuperior->addWidget(btnGuardarSalir);
-    barraSuperior->addWidget(btnVolver);
-    layoutPrincipal->addLayout(barraSuperior);
+    // Panel tactico central
+    QWidget* panelCentro = new QWidget(this);
+    panelCentro->setGeometry(432, 114, 160, 396);
+    panelCentro->setStyleSheet("background-color: rgba(30, 16, 6, 210); border: 2px solid #e5a93c; border-radius: 8px;");
 
-    QHBoxLayout* barraEspecial=new QHBoxLayout();
-    btnAtaqueNormal=new QPushButton("Disparo Normal",this);
-    btnAtaqueCruz=new QPushButton("Ataque Cruz (0)",this);
-    btnAtaqueSonar=new QPushButton("Sonar 3x3 (0)",this);
-    barraEspecial->addWidget(btnAtaqueNormal);
-    barraEspecial->addWidget(btnAtaqueCruz);
-    barraEspecial->addWidget(btnAtaqueSonar);
-    barraEspecial->addStretch();
-    layoutPrincipal->addLayout(barraEspecial);
+    QVBoxLayout* layoutCentro = new QVBoxLayout(panelCentro);
+    layoutCentro->setContentsMargins(8, 10, 8, 10);
+    layoutCentro->setSpacing(7);
 
-    QHBoxLayout* zonaTableros=new QHBoxLayout();
-    vistaJugador=new QGraphicsView(this);
-    vistaEnemigo=new QGraphicsView(this);
-    vistaJugador->setFixedSize(506,506);
-    vistaEnemigo->setFixedSize(506,506);
+    lblNivelTitulo = new QLabel(panelCentro);
+    lblNivelTitulo->setAlignment(Qt::AlignCenter);
+    lblNivelTitulo->setWordWrap(true);
+    lblNivelTitulo->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 12px; border: none; background: transparent;");
 
-    zonaTableros->addWidget(vistaJugador);
-    zonaTableros->addWidget(vistaEnemigo);
-    layoutPrincipal->addLayout(zonaTableros);
+    lblEstado = new QLabel("Despliegue", panelCentro);
+    lblEstado->setAlignment(Qt::AlignCenter);
+    lblEstado->setWordWrap(true);
+    lblEstado->setStyleSheet(estiloPanel);
 
-    setCentralWidget(central);
+    lblTiempo = new QLabel("Tiempo: 20s", panelCentro);
+    lblTiempo->setAlignment(Qt::AlignCenter);
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
 
-    connect(btnRotar,&QPushButton::clicked,this,&VentanaJuego::rotarBarco);
-    connect(btnAleatorio,&QPushButton::clicked,this,&VentanaJuego::despliegueAleatorio);
-    connect(btnGuardarSalir,&QPushButton::clicked,this,&VentanaJuego::guardarYSalir);
-    connect(btnVolver,&QPushButton::clicked,this,&VentanaJuego::close);
-    connect(timerTurno,&QTimer::timeout,this,&VentanaJuego::tickTimer);
-    connect(enemigoIA,&Enemigo::disparoCalculado,this,&VentanaJuego::procesarDisparoIA);
+    lblFlotaEstado = new QLabel("Flota: 0/0", panelCentro);
+    lblFlotaEstado->setAlignment(Qt::AlignCenter);
+    lblFlotaEstado->setWordWrap(true);
+    lblFlotaEstado->setStyleSheet(estiloPanel);
 
-    connect(btnAtaqueNormal,&QPushButton::clicked,this,[this](){
-        modoAtaque=0;
+    lblRacha = new QLabel("", panelCentro);
+    lblRacha->setAlignment(Qt::AlignCenter);
+    lblRacha->setStyleSheet("color: #7ee8ff; font-weight: bold; font-size: 11px; border: none; background: transparent;");
+
+    btnRotar = new QPushButton("Rotar: Horizontal", panelCentro);
+    btnAleatorio = new QPushButton("Colocar Aleatorio", panelCentro);
+    btnAtaqueNormal = new QPushButton("Disparo Normal", panelCentro);
+    btnAtaqueCruz = new QPushButton("Ataque Cruz (0)", panelCentro);
+    btnAtaqueSonar = new QPushButton("Sonar 3x3 (0)", panelCentro);
+
+    btnRotar->setStyleSheet(estiloBoton);
+    btnAleatorio->setStyleSheet(estiloBoton);
+    btnAtaqueNormal->setStyleSheet(estiloBoton);
+    btnAtaqueCruz->setStyleSheet(estiloBoton);
+    btnAtaqueSonar->setStyleSheet(estiloBoton);
+
+    layoutCentro->addWidget(lblNivelTitulo);
+    layoutCentro->addWidget(lblEstado);
+    layoutCentro->addWidget(lblTiempo);
+    layoutCentro->addWidget(lblFlotaEstado);
+    layoutCentro->addWidget(btnRotar);
+    layoutCentro->addWidget(btnAleatorio);
+    layoutCentro->addWidget(lblRacha);
+    layoutCentro->addWidget(btnAtaqueNormal);
+    layoutCentro->addWidget(btnAtaqueCruz);
+    layoutCentro->addWidget(btnAtaqueSonar);
+    layoutCentro->addStretch();
+
+    // Barra inferior de estadisticas y acciones
+    QWidget* barraInferior = new QWidget(this);
+    barraInferior->setGeometry(30, 520, 964, 44);
+    barraInferior->setStyleSheet("background-color: rgba(30, 16, 6, 220); border: 2px solid #e5a93c; border-radius: 8px;");
+
+    QHBoxLayout* layoutInf = new QHBoxLayout(barraInferior);
+    layoutInf->setContentsMargins(12, 4, 12, 4);
+    layoutInf->setSpacing(10);
+
+    lblEstadisticas = new QLabel("Disparos: 0 | Aciertos: 0 | Puntos: 0", barraInferior);
+    lblEstadisticas->setStyleSheet("color: #fff2cc; font-weight: bold; font-size: 12px; border: none; background: transparent;");
+
+    btnSonido = new QPushButton("Sonido", barraInferior);
+    btnGuardarSalir = new QPushButton("Guardar y Salir", barraInferior);
+    btnVolver = new QPushButton("Menu", barraInferior);
+
+    btnSonido->setStyleSheet(estiloBoton);
+    btnGuardarSalir->setStyleSheet(estiloBoton);
+    btnVolver->setStyleSheet(estiloBoton);
+
+    layoutInf->addWidget(lblEstadisticas);
+    layoutInf->addStretch();
+    layoutInf->addWidget(btnSonido);
+    layoutInf->addWidget(btnGuardarSalir);
+    layoutInf->addWidget(btnVolver);
+
+    popupSonido = new PopupSonido(audio, this);
+
+    connect(btnRotar, &QPushButton::clicked, this, &VentanaJuego::rotarBarco);
+    connect(btnAleatorio, &QPushButton::clicked, this, &VentanaJuego::despliegueAleatorio);
+    connect(btnGuardarSalir, &QPushButton::clicked, this, &VentanaJuego::guardarYSalir);
+    connect(btnVolver, &QPushButton::clicked, this, &VentanaJuego::close);
+    connect(btnSonido, &QPushButton::clicked, this, [this]() {
+        if (this->audio != nullptr) this->audio->reproducirClic();
+        popupSonido->abrir();
+    });
+    connect(timerTurno, &QTimer::timeout, this, &VentanaJuego::tickTimer);
+    connect(enemigoIA, &Enemigo::disparoCalculado, this, &VentanaJuego::procesarDisparoIA);
+
+    connect(btnAtaqueNormal, &QPushButton::clicked, this, [this]() {
+        modoAtaque = 0;
         actualizarEtiquetas();
     });
-    connect(btnAtaqueCruz,&QPushButton::clicked,this,[this](){
-        if(jugador->tieneAtaqueEspecial()){
-            modoAtaque=1;
+    connect(btnAtaqueCruz, &QPushButton::clicked, this, [this]() {
+        if (jugador->tieneAtaqueEspecial()) {
+            modoAtaque = 1;
             actualizarEtiquetas();
         }
     });
-    connect(btnAtaqueSonar,&QPushButton::clicked,this,[this](){
-        if(jugador->tieneAtaqueEspecial()){
-            modoAtaque=2;
+    connect(btnAtaqueSonar, &QPushButton::clicked, this, [this]() {
+        if (jugador->tieneAtaqueEspecial()) {
+            modoAtaque = 2;
             actualizarEtiquetas();
         }
     });
 
-    if(cargarGuardada && cuentas!=nullptr && cuentas->tienePartidaGuardada()){
-        if(!cargarPartidaDesdeArchivo(cuentas->getUsuarioActual()->archivoPartida)){
+    if (cargarGuardada && cuentas != nullptr && cuentas->tienePartidaGuardada()) {
+        if (!cargarPartidaDesdeArchivo(cuentas->getUsuarioActual()->archivoPartida)) {
             iniciarNivel(nivelInicial);
         }
-    }else{
+    } else {
         iniciarNivel(nivelInicial);
     }
 }
 
-VentanaJuego::~VentanaJuego(){
+VentanaJuego::~VentanaJuego() {
     timerTurno->stop();
-    if(enemigoIA!=nullptr){
+    if (enemigoIA != nullptr) {
         enemigoIA->cancelarTurno();
     }
     delete jugador;
     delete tableroEnemigo;
 }
 
-void VentanaJuego::closeEvent(QCloseEvent* event){
+void VentanaJuego::paintEvent(QPaintEvent* event) {
+    Q_UNUSED(event);
+    QPainter painter(this);
+
+    if (!imgFondoNivel.isNull()) {
+        painter.drawPixmap(rect(), imgFondoNivel.scaled(size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    } else {
+        painter.fillRect(rect(), QColor(11, 25, 44));
+    }
+}
+
+void VentanaJuego::closeEvent(QCloseEvent* event) {
     timerTurno->stop();
-    if(enemigoIA!=nullptr){
+    if (enemigoIA != nullptr) {
         enemigoIA->cancelarTurno();
     }
     emit volverAlMenu();
     event->accept();
 }
 
-int VentanaJuego::tiempoPorNivel(int nivel) const{
-    if(nivel==1) return 20;
-    if(nivel==2) return 15;
-    return 10;
+int VentanaJuego::tiempoPorNivel(int nivel) const {
+    return Nivel::obtenerConfig(nivel).tiempoTurno;
 }
 
-void VentanaJuego::iniciarNivel(int nivel){
+void VentanaJuego::iniciarNivel(int nivel) {
     timerTurno->stop();
     enemigoIA->cancelarTurno();
 
-    nivelActual=nivel;
-    modoAtaque=0;
-    faseCombate=false;
-    turnoJugador=false;
-    segundosRestantes=tiempoPorNivel(nivel);
-    segundosPartida=0;
+    ConfigNivel cfg = Nivel::obtenerConfig(nivel);
+    nivelActual = cfg.numero;
+    modoAtaque = 0;
+    faseCombate = false;
+    turnoJugador = false;
+    segundosRestantes = cfg.tiempoTurno;
+    segundosPartida = 0;
+
+    imgFondoNivel = PopupSonido::cargarImagen(cfg.fondoImagen);
+    lblNivelTitulo->setText(QString("Nivel %1\n%2").arg(cfg.numero).arg(cfg.titulo));
+    setWindowTitle(QString("Batalla Naval - Nivel %1: %2").arg(cfg.numero).arg(cfg.titulo));
 
     jugador->reiniciarStats();
-    jugador->configurarNivel(nivel);
+    jugador->configurarNivel(nivelActual);
 
     delete tableroEnemigo;
-    tableroEnemigo=new Tablero(Tablero::tamanoPorNivel(nivel),Tablero::maxNavesPorNivel(nivel));
-    tableroEnemigo->cargarFlotaNivel(nivel);
+    tableroEnemigo = new Tablero(cfg.tamTablero, cfg.cantidadBarcos);
+    tableroEnemigo->cargarFlotaNivel(nivelActual);
     tableroEnemigo->colocarFlotaAleatoria();
-    if(nivel>=2){
+    if (cfg.tieneMinas) {
         tableroEnemigo->colocarMinas(3);
     }
 
-    enemigoIA->configurarNivel(nivel,jugador->getTablero());
+    enemigoIA->configurarNivel(nivelActual, jugador->getTablero());
 
     delete escenaJugador;
     delete escenaEnemigo;
-    escenaJugador=new EscenaTablero(jugador->getTablero(),false,this);
-    escenaEnemigo=new EscenaTablero(tableroEnemigo,true,this);
+    escenaJugador = new EscenaTablero(jugador->getTablero(), false, this);
+    escenaEnemigo = new EscenaTablero(tableroEnemigo, true, this);
 
     vistaJugador->setScene(escenaJugador);
     vistaEnemigo->setScene(escenaEnemigo);
 
-    connect(escenaJugador,&EscenaTablero::celdaClickeada,this,&VentanaJuego::manejarClicJugador);
-    connect(escenaJugador,&EscenaTablero::clicDerechoRotar,this,&VentanaJuego::rotarBarco);
-    connect(escenaEnemigo,&EscenaTablero::celdaClickeada,this,&VentanaJuego::manejarClicEnemigo);
+    connect(escenaJugador, &EscenaTablero::celdaClickeada, this, &VentanaJuego::manejarClicJugador);
+    connect(escenaJugador, &EscenaTablero::clicDerechoRotar, this, &VentanaJuego::rotarBarco);
+    connect(escenaEnemigo, &EscenaTablero::celdaClickeada, this, &VentanaJuego::manejarClicEnemigo);
 
     btnRotar->setEnabled(true);
     btnAleatorio->setEnabled(true);
     btnGuardarSalir->setEnabled(false);
     btnRotar->setText("Rotar: Horizontal");
 
-    bool mostrarEspecial=(nivel==3);
+    bool mostrarEspecial = cfg.tieneAtaqueEspecial;
+    lblRacha->setVisible(mostrarEspecial);
     btnAtaqueNormal->setVisible(mostrarEspecial);
     btnAtaqueCruz->setVisible(mostrarEspecial);
     btnAtaqueSonar->setVisible(mostrarEspecial);
 
-    escenaJugador->actualizarVista();
+    actualizarPreviewDespliegue();
     escenaEnemigo->actualizarVista();
     actualizarEtiquetas();
+    update();
 }
 
-bool VentanaJuego::guardarPartidaEnArchivo(const string& ruta) const{
-    if(jugador->getTablero()==nullptr || tableroEnemigo==nullptr){
-        return false;
+void VentanaJuego::actualizarPreviewDespliegue() {
+    if (escenaJugador == nullptr) return;
+    Naves* nave = jugador->getNavePorColocar();
+    if (!faseCombate && nave != nullptr) {
+        escenaJugador->setPreviewDespliegue(true, nave->getTamano(), jugador->siesHorizontal());
+    } else {
+        escenaJugador->setPreviewDespliegue(false, 0, true);
     }
+}
 
-    ofstream out(ruta.c_str(),ios::trunc);
-    if(!out.is_open()){
-        return false;
+bool VentanaJuego::guardarPartidaEnArchivo(const string& ruta) const {
+    if (jugador->getTablero() == nullptr || tableroEnemigo == nullptr) return false;
+
+    ofstream out(ruta.c_str(), ios::trunc);
+    if (!out.is_open()) return false;
+
+    out << nivelActual << " " << segundosPartida << "\n";
+    out << jugador->getDisparosRealizados() << " "
+        << jugador->getDisparosAcertados() << " "
+        << jugador->getBarcosHundidos() << " "
+        << jugador->getPuntaje() << " "
+        << jugador->getRachaHits() << " "
+        << jugador->getCargasEspeciales() << "\n";
+
+    Tablero* tabJ = jugador->getTablero();
+    int nJ = tabJ->getN();
+    int cantJ = tabJ->getCantidadNaves();
+    out << nJ << " " << cantJ << " " << cantJ << "\n";
+    for (int i = 0; i < cantJ; i++) {
+        Naves* nv = tabJ->getNave(i);
+        out << nv->getNombre() << "|" << nv->getTamano() << "|" << nv->getImpactos() << "|"
+            << (nv->esHorizontal() ? 1 : 0) << "|" << nv->getFila() << "|" << nv->getCol() << "\n";
     }
-
-    out<<nivelActual<<" "<<segundosPartida<<"\n";
-    out<<jugador->getDisparosRealizados()<<" "
-        <<jugador->getDisparosAcertados()<<" "
-        <<jugador->getBarcosHundidos()<<" "
-        <<jugador->getPuntaje()<<" "
-        <<jugador->getRachaHits()<<" "
-        <<jugador->getCargasEspeciales()<<"\n";
-
-    Tablero* tabJ=jugador->getTablero();
-    int nJ=tabJ->getN();
-    int cantJ=tabJ->getCantidadNaves();
-    out<<nJ<<" "<<cantJ<<" "<<cantJ<<"\n";
-    for(int i=0; i<cantJ; i++){
-        Naves* nv=tabJ->getNave(i);
-        out<<nv->getNombre()<<"|"<<nv->getTamano()<<"|"<<nv->getImpactos()<<"|"
-            <<(nv->esHorizontal() ? 1:0)<<"|"<<nv->getFila()<<"|"<<nv->getCol()<<"\n";
-    }
-    for(int f=0; f<nJ; f++){
-        for(int c=0; c<nJ; c++){
-            out<<tabJ->getEstado(f,c)<<" "<<tabJ->getIdBarco(f,c)<<" "
-                <<(tabJ->tieneMina(f,c) ? 1:0)<<" "<<(tabJ->estaRevelada(f,c) ? 1:0)<<"\n";
+    for (int f = 0; f < nJ; f++) {
+        for (int c = 0; c < nJ; c++) {
+            out << tabJ->getEstado(f, c) << " " << tabJ->getIdBarco(f, c) << " "
+                << (tabJ->tieneMina(f, c) ? 1 : 0) << " " << (tabJ->estaRevelada(f, c) ? 1 : 0) << "\n";
         }
     }
 
-    int nE=tableroEnemigo->getN();
-    int cantE=tableroEnemigo->getCantidadNaves();
-    out<<nE<<" "<<cantE<<" "<<cantE<<"\n";
-    for(int i=0; i<cantE; i++){
-        Naves* nv=tableroEnemigo->getNave(i);
-        out<<nv->getNombre()<<"|"<<nv->getTamano()<<"|"<<nv->getImpactos()<<"|"
-            <<(nv->esHorizontal() ? 1:0)<<"|"<<nv->getFila()<<"|"<<nv->getCol()<<"\n";
+    int nE = tableroEnemigo->getN();
+    int cantE = tableroEnemigo->getCantidadNaves();
+    out << nE << " " << cantE << " " << cantE << "\n";
+    for (int i = 0; i < cantE; i++) {
+        Naves* nv = tableroEnemigo->getNave(i);
+        out << nv->getNombre() << "|" << nv->getTamano() << "|" << nv->getImpactos() << "|"
+            << (nv->esHorizontal() ? 1 : 0) << "|" << nv->getFila() << "|" << nv->getCol() << "\n";
     }
-    for(int f=0; f<nE; f++){
-        for(int c=0; c<nE; c++){
-            out<<tableroEnemigo->getEstado(f,c)<<" "<<tableroEnemigo->getIdBarco(f,c)<<" "
-                <<(tableroEnemigo->tieneMina(f,c) ? 1:0)<<" "<<(tableroEnemigo->estaRevelada(f,c) ? 1:0)<<"\n";
+    for (int f = 0; f < nE; f++) {
+        for (int c = 0; c < nE; c++) {
+            out << tableroEnemigo->getEstado(f, c) << " " << tableroEnemigo->getIdBarco(f, c) << " "
+                << (tableroEnemigo->tieneMina(f, c) ? 1 : 0) << " " << (tableroEnemigo->estaRevelada(f, c) ? 1 : 0) << "\n";
         }
     }
 
@@ -244,81 +332,75 @@ bool VentanaJuego::guardarPartidaEnArchivo(const string& ruta) const{
     return true;
 }
 
-bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta){
+bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta) {
     ifstream in(ruta.c_str());
-    if(!in.is_open()){
-        return false;
-    }
+    if (!in.is_open()) return false;
 
-    int nivel=1,tiempo=0;
-    int disp=0,hits=0,hund=0,pts=0,racha=0,cargas=0;
-    if(!(in>>nivel>>tiempo)) return false;
-    if(!(in>>disp>>hits>>hund>>pts>>racha>>cargas)) return false;
+    int nivel = 1, tiempo = 0;
+    int disp = 0, hits = 0, hund = 0, pts = 0, racha = 0, cargas = 0;
+    if (!(in >> nivel >> tiempo)) return false;
+    if (!(in >> disp >> hits >> hund >> pts >> racha >> cargas)) return false;
 
-    int nJ=0,cantJ=0,maxNJ=0;
-    if(!(in>>nJ>>cantJ>>maxNJ)) return false;
-    in.ignore(1000,'\n');
+    int nJ = 0, cantJ = 0, maxNJ = 0;
+    if (!(in >> nJ >> cantJ >> maxNJ)) return false;
+    in.ignore(1000, '\n');
 
-    Tablero* tabJ=new Tablero(nJ,maxNJ);
-    for(int i=0; i<cantJ; i++){
-        string linea,nom,campo;
-        getline(in,linea);
+    Tablero* tabJ = new Tablero(nJ, maxNJ);
+    for (int i = 0; i < cantJ; i++) {
+        string linea, nom, campo;
+        getline(in, linea);
         stringstream ss(linea);
-        getline(ss,nom,'|');
-        getline(ss,campo,'|'); int tam=atoi(campo.c_str());
-        getline(ss,campo,'|'); int imp=atoi(campo.c_str());
-        getline(ss,campo,'|'); int hor=atoi(campo.c_str());
-        getline(ss,campo,'|'); int fil=atoi(campo.c_str());
-        getline(ss,campo,'|'); int col=atoi(campo.c_str());
+        getline(ss, nom, '|');
+        getline(ss, campo, '|'); int tam = atoi(campo.c_str());
+        getline(ss, campo, '|'); int imp = atoi(campo.c_str());
+        getline(ss, campo, '|'); int hor = atoi(campo.c_str());
+        getline(ss, campo, '|'); int fil = atoi(campo.c_str());
+        getline(ss, campo, '|'); int col = atoi(campo.c_str());
 
-        Naves* nv=new Naves(nom.c_str(),tam);
-        nv->colocar(fil,col,hor==1);
-        for(int k=0; k<imp; k++){
-            nv->recibirImpacto();
-        }
+        Naves* nv = new Naves(nom.c_str(), tam);
+        nv->colocar(fil, col, hor == 1);
+        for (int k = 0; k < imp; k++) nv->recibirImpacto();
         tabJ->agregarNave(nv);
     }
-    for(int f=0; f<nJ; f++){
-        for(int c=0; c<nJ; c++){
+    for (int f = 0; f < nJ; f++) {
+        for (int c = 0; c < nJ; c++) {
             char est;
-            int id,mina,rev;
-            in>>est>>id>>mina>>rev;
-            tabJ->cargarEstadoCasilla(f,c,est,id,mina==1,rev==1);
+            int id, mina, rev;
+            in >> est >> id >> mina >> rev;
+            tabJ->cargarEstadoCasilla(f, c, est, id, mina == 1, rev == 1);
         }
     }
 
-    int nE=0,cantE=0,maxNE=0;
-    if(!(in>>nE>>cantE>>maxNE)){
+    int nE = 0, cantE = 0, maxNE = 0;
+    if (!(in >> nE >> cantE >> maxNE)) {
         delete tabJ;
         return false;
     }
-    in.ignore(1000,'\n');
+    in.ignore(1000, '\n');
 
-    Tablero* tabE=new Tablero(nE,maxNE);
-    for(int i=0; i<cantE; i++){
-        string linea,nom,campo;
-        getline(in,linea);
+    Tablero* tabE = new Tablero(nE, maxNE);
+    for (int i = 0; i < cantE; i++) {
+        string linea, nom, campo;
+        getline(in, linea);
         stringstream ss(linea);
-        getline(ss,nom,'|');
-        getline(ss,campo,'|'); int tam=atoi(campo.c_str());
-        getline(ss,campo,'|'); int imp=atoi(campo.c_str());
-        getline(ss,campo,'|'); int hor=atoi(campo.c_str());
-        getline(ss,campo,'|'); int fil=atoi(campo.c_str());
-        getline(ss,campo,'|'); int col=atoi(campo.c_str());
+        getline(ss, nom, '|');
+        getline(ss, campo, '|'); int tam = atoi(campo.c_str());
+        getline(ss, campo, '|'); int imp = atoi(campo.c_str());
+        getline(ss, campo, '|'); int hor = atoi(campo.c_str());
+        getline(ss, campo, '|'); int fil = atoi(campo.c_str());
+        getline(ss, campo, '|'); int col = atoi(campo.c_str());
 
-        Naves* nv=new Naves(nom.c_str(),tam);
-        nv->colocar(fil,col,hor==1);
-        for(int k=0; k<imp; k++){
-            nv->recibirImpacto();
-        }
+        Naves* nv = new Naves(nom.c_str(), tam);
+        nv->colocar(fil, col, hor == 1);
+        for (int k = 0; k < imp; k++) nv->recibirImpacto();
         tabE->agregarNave(nv);
     }
-    for(int f=0; f<nE; f++){
-        for(int c=0; c<nE; c++){
+    for (int f = 0; f < nE; f++) {
+        for (int c = 0; c < nE; c++) {
             char est;
-            int id,mina,rev;
-            in>>est>>id>>mina>>rev;
-            tabE->cargarEstadoCasilla(f,c,est,id,mina==1,rev==1);
+            int id, mina, rev;
+            in >> est >> id >> mina >> rev;
+            tabE->cargarEstadoCasilla(f, c, est, id, mina == 1, rev == 1);
         }
     }
     in.close();
@@ -326,31 +408,37 @@ bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta){
     timerTurno->stop();
     enemigoIA->cancelarTurno();
 
-    nivelActual=nivel;
-    modoAtaque=0;
-    segundosPartida=tiempo;
-    segundosRestantes=tiempoPorNivel(nivel);
+    ConfigNivel cfg = Nivel::obtenerConfig(nivel);
+    nivelActual = cfg.numero;
+    modoAtaque = 0;
+    segundosPartida = tiempo;
+    segundosRestantes = cfg.tiempoTurno;
 
-    jugador->restaurarPartida(tabJ,nivel,cantJ,disp,hits,hund,pts,racha,cargas);
+    imgFondoNivel = PopupSonido::cargarImagen(cfg.fondoImagen);
+    lblNivelTitulo->setText(QString("Nivel %1\n%2").arg(cfg.numero).arg(cfg.titulo));
+    setWindowTitle(QString("Batalla Naval - Nivel %1: %2").arg(cfg.numero).arg(cfg.titulo));
+
+    jugador->restaurarPartida(tabJ, nivelActual, cantJ, disp, hits, hund, pts, racha, cargas);
     delete tableroEnemigo;
-    tableroEnemigo=tabE;
+    tableroEnemigo = tabE;
 
-    enemigoIA->configurarNivel(nivel,jugador->getTablero());
+    enemigoIA->configurarNivel(nivelActual, jugador->getTablero());
     enemigoIA->sincronizarDesdeTablero(jugador->getTablero());
 
     delete escenaJugador;
     delete escenaEnemigo;
-    escenaJugador=new EscenaTablero(jugador->getTablero(),false,this);
-    escenaEnemigo=new EscenaTablero(tableroEnemigo,true,this);
+    escenaJugador = new EscenaTablero(jugador->getTablero(), false, this);
+    escenaEnemigo = new EscenaTablero(tableroEnemigo, true, this);
 
     vistaJugador->setScene(escenaJugador);
     vistaEnemigo->setScene(escenaEnemigo);
 
-    connect(escenaJugador,&EscenaTablero::celdaClickeada,this,&VentanaJuego::manejarClicJugador);
-    connect(escenaJugador,&EscenaTablero::clicDerechoRotar,this,&VentanaJuego::rotarBarco);
-    connect(escenaEnemigo,&EscenaTablero::celdaClickeada,this,&VentanaJuego::manejarClicEnemigo);
+    connect(escenaJugador, &EscenaTablero::celdaClickeada, this, &VentanaJuego::manejarClicJugador);
+    connect(escenaJugador, &EscenaTablero::clicDerechoRotar, this, &VentanaJuego::rotarBarco);
+    connect(escenaEnemigo, &EscenaTablero::celdaClickeada, this, &VentanaJuego::manejarClicEnemigo);
 
-    bool mostrarEspecial=(nivel==3);
+    bool mostrarEspecial = cfg.tieneAtaqueEspecial;
+    lblRacha->setVisible(mostrarEspecial);
     btnAtaqueNormal->setVisible(mostrarEspecial);
     btnAtaqueCruz->setVisible(mostrarEspecial);
     btnAtaqueSonar->setVisible(mostrarEspecial);
@@ -358,106 +446,102 @@ bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta){
     escenaJugador->actualizarVista();
     escenaEnemigo->actualizarVista();
     comenzarCombate();
+    update();
     return true;
 }
 
-void VentanaJuego::rotarBarco(){
-    if(faseCombate){
-        return;
-    }
-    if(audio!=nullptr) audio->reproducirClic();
+void VentanaJuego::rotarBarco() {
+    if (faseCombate) return;
+    if (audio != nullptr) audio->reproducirClic();
     jugador->rotarOrientacion();
-    btnRotar->setText(jugador->siesHorizontal() ? "Rotar: Horizontal":"Rotar: Vertical");
+    btnRotar->setText(jugador->siesHorizontal() ? "Rotar: Horizontal" : "Rotar: Vertical");
+    actualizarPreviewDespliegue();
 }
 
-void VentanaJuego::despliegueAleatorio(){
-    if(faseCombate){
-        return;
-    }
-    if(audio!=nullptr) audio->reproducirClic();
+void VentanaJuego::despliegueAleatorio() {
+    if (faseCombate) return;
+    if (audio != nullptr) audio->reproducirClic();
     jugador->colocarFlotaRandom();
-    escenaJugador->actualizarVista();
     comenzarCombate();
+    actualizarPreviewDespliegue();
 }
 
-void VentanaJuego::guardarYSalir(){
-    if(!faseCombate || cuentas==nullptr || !cuentas->haySesionActiva()){
-        return;
-    }
-    string ruta=cuentas->getRutaPartidaUsuario();
-    if(guardarPartidaEnArchivo(ruta)){
+void VentanaJuego::guardarYSalir() {
+    if (!faseCombate || cuentas == nullptr || !cuentas->haySesionActiva()) return;
+    string ruta = cuentas->getRutaPartidaUsuario();
+    if (guardarPartidaEnArchivo(ruta)) {
         cuentas->asignarPartidaGuardada(ruta);
-        QMessageBox::information(this,"Partida Guardada","Tu partida ha sido guardada en "+QString::fromStdString(ruta));
+        QMessageBox::information(this, "Partida Guardada", "Tu partida ha sido guardada en " + QString::fromStdString(ruta));
         close();
     }
 }
 
-void VentanaJuego::manejarClicJugador(int fila, int col){
-    if(faseCombate || jugador->flotaCompletada()){
-        return;
-    }
+void VentanaJuego::manejarClicJugador(int fila, int col) {
+    if (faseCombate || jugador->flotaCompletada()) return;
 
-    if(jugador->colocarNave(fila,col)){
-        if(audio!=nullptr) audio->reproducirClic();
-        escenaJugador->actualizarVista();
-
-        if(jugador->flotaCompletada()){
+    if (jugador->colocarNave(fila, col)) {
+        if (audio != nullptr) audio->reproducirClic();
+        if (jugador->flotaCompletada()) {
             comenzarCombate();
-        }else{
-            actualizarEtiquetas();
         }
+        actualizarPreviewDespliegue();
+        actualizarEtiquetas();
     }
 }
 
-void VentanaJuego::comenzarCombate(){
-    faseCombate=true;
-    turnoJugador=true;
+void VentanaJuego::comenzarCombate() {
+    faseCombate = true;
+    turnoJugador = true;
     btnRotar->setEnabled(false);
     btnAleatorio->setEnabled(false);
     btnGuardarSalir->setEnabled(true);
 
-    segundosRestantes=tiempoPorNivel(nivelActual);
+    actualizarPreviewDespliegue();
+    segundosRestantes = tiempoPorNivel(nivelActual);
     timerTurno->start(1000);
     actualizarEtiquetas();
 }
 
-void VentanaJuego::iniciarTurnoEnemigo(const QString& mensaje){
-    turnoJugador=false;
+void VentanaJuego::iniciarTurnoEnemigo(const QString& mensaje) {
+    turnoJugador = false;
     timerTurno->stop();
     lblEstado->setText(mensaje);
 
-    if(enemigoIA->isRunning()){
+    if (enemigoIA->isRunning()) {
         enemigoIA->wait();
     }
     enemigoIA->start();
 }
 
-void VentanaJuego::manejarClicEnemigo(int fila, int col){
-    if(!faseCombate || !turnoJugador){
-        return;
-    }
+void VentanaJuego::manejarClicEnemigo(int fila, int col) {
+    if (!faseCombate || !turnoJugador) return;
 
-    int res=0;
-    if(modoAtaque==1 && jugador->tieneAtaqueEspecial()){
-        res=jugador->usarAtaqueCruz(tableroEnemigo,fila,col);
-        if(res==-1) return;
-        modoAtaque=0;
-        if(audio!=nullptr) audio->reproducirImpacto();
-    }else if(modoAtaque==2 && jugador->tieneAtaqueEspecial()){
-        int detectados=jugador->usarAtaqueSonar(tableroEnemigo,fila,col);
-        if(detectados==-1) return;
-        modoAtaque=0;
-        if(audio!=nullptr) audio->reproducirClic();
+    int res = 0;
+    if (modoAtaque == 1 && jugador->tieneAtaqueEspecial()) {
+        tableroEnemigo->decrementarRevelaciones();
+        res = jugador->usarAtaqueCruz(tableroEnemigo, fila, col);
+        if (res == -1) return;
+        modoAtaque = 0;
+        if (audio != nullptr) audio->reproducirImpacto();
+    } else if (modoAtaque == 2 && jugador->tieneAtaqueEspecial()) {
+        tableroEnemigo->decrementarRevelaciones();
+        int detectados = jugador->usarAtaqueSonar(tableroEnemigo, fila, col);
+        if (detectados == -1) return;
+        modoAtaque = 0;
+        if (audio != nullptr) audio->reproducirClic();
         escenaEnemigo->actualizarVista();
         actualizarEtiquetas();
-        QMessageBox::information(this,"Sonar 3x3",QString("Celdas enemigas detectadas: %1").arg(detectados));
+        QMessageBox::information(this, "Sonar 3x3", QString("Celdas enemigas detectadas (temporal): %1").arg(detectados));
         iniciarTurnoEnemigo("Turno del Enemigo...");
         return;
-    }else{
-        res=jugador->realizarDisparo(tableroEnemigo,fila,col);
-        if(res==-1) return;
-        if(audio!=nullptr){
-            if(res==1 || res==2) audio->reproducirImpacto();
+    } else {
+        res = jugador->realizarDisparo(tableroEnemigo, fila, col);
+        if (res == -1) return;
+        if (res != 3) {
+            tableroEnemigo->decrementarRevelaciones();
+        }
+        if (audio != nullptr) {
+            if (res == 1 || res == 2) audio->reproducirImpacto();
             else audio->reproducirAgua();
         }
     }
@@ -465,118 +549,133 @@ void VentanaJuego::manejarClicEnemigo(int fila, int col){
     escenaEnemigo->actualizarVista();
     actualizarEtiquetas();
 
-    if(tableroEnemigo->flotaDestruida()){
-        faseCombate=false;
-        turnoJugador=false;
+    if (tableroEnemigo->flotaDestruida()) {
+        faseCombate = false;
+        turnoJugador = false;
         timerTurno->stop();
         btnGuardarSalir->setEnabled(false);
         lblEstado->setText("¡Victoria!");
 
-        if(cuentas!=nullptr){
+        if (cuentas != nullptr) {
             cuentas->limpiarPartidaGuardada();
-            cuentas->actualizarDespuesDePartida(nivelActual,true,jugador->getPuntaje(),segundosPartida);
+            cuentas->actualizarDespuesDePartida(nivelActual, true, jugador->getPuntaje(), segundosPartida);
         }
-        if(ranking!=nullptr){
-            ranking->agregarRegistro(*jugador,segundosPartida);
+        if (ranking != nullptr) {
+            ranking->agregarRegistro(*jugador, segundosPartida);
         }
 
-        if(nivelActual<3){
-            QMessageBox::StandardButton resp=QMessageBox::question(
+        if (nivelActual < 3) {
+            QMessageBox::StandardButton resp = QMessageBox::question(
                 this,
                 "¡Victoria!",
-                QString("Has hundido la flota enemiga en %1s.\n¿Deseas avanzar al Nivel %2?").arg(segundosPartida).arg(nivelActual+1),
+                QString("Has hundido la flota enemiga en %1s (Punteria: %2%).\n¿Deseas avanzar al Nivel %3?")
+                    .arg(segundosPartida)
+                    .arg(QString::number(jugador->getPorcentajePunteria(), 'f', 1))
+                    .arg(nivelActual + 1),
                 QMessageBox::Yes | QMessageBox::No
                 );
-            if(resp==QMessageBox::Yes){
-                iniciarNivel(nivelActual+1);
+            if (resp == QMessageBox::Yes) {
+                iniciarNivel(nivelActual + 1);
                 return;
             }
-        }else{
-            QMessageBox::information(this,"¡Victoria Total!",QString("Completaste el Nivel 3 en %1s con %2 puntos.").arg(segundosPartida).arg(jugador->getPuntaje()));
+        } else {
+            QMessageBox::information(
+                this,
+                "¡Victoria Total!",
+                QString("Completaste el Nivel 3 en %1s con %2 puntos y %3% de punteria.")
+                    .arg(segundosPartida)
+                    .arg(jugador->getPuntaje())
+                    .arg(QString::number(jugador->getPorcentajePunteria(), 'f', 1))
+                );
         }
         return;
     }
 
-    QString msg=(res==3) ? "¡Mina! Zona 3x3 revelada. Turno Enemigo...":"Turno del Enemigo...";
+    QString msg = (res == 3) ? "¡Mina marina!\n3x3 revelado" : "Turno del Enemigo...";
     iniciarTurnoEnemigo(msg);
 }
 
-void VentanaJuego::tickTimer(){
-    if(!faseCombate){
-        return;
-    }
+void VentanaJuego::tickTimer() {
+    if (!faseCombate) return;
     segundosPartida++;
-    if(!turnoJugador){
-        return;
-    }
+    if (!turnoJugador) return;
 
     segundosRestantes--;
     lblTiempo->setText(QString("Tiempo: %1s").arg(segundosRestantes));
+    if (segundosRestantes <= 5) {
+        lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; border: 2px solid #ff4d4d; border-radius: 6px; padding: 4px;");
+    } else {
+        lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
+    }
 
-    if(segundosRestantes<=0){
-        iniciarTurnoEnemigo("¡Tiempo agotado! Turno del Enemigo...");
+    if (segundosRestantes <= 0) {
+        iniciarTurnoEnemigo("¡Tiempo agotado!\nTurno Enemigo...");
     }
 }
 
-void VentanaJuego::procesarDisparoIA(int fila, int col){
-    if(!faseCombate){
-        return;
-    }
+void VentanaJuego::procesarDisparoIA(int fila, int col) {
+    if (!faseCombate) return;
 
-    int res=jugador->getTablero()->disparar(fila,col);
-    enemigoIA->registrarResultadoDisparo(fila,col,res);
+    int res = jugador->getTablero()->disparar(fila, col);
+    enemigoIA->registrarResultadoDisparo(fila, col, res);
 
-    if(audio!=nullptr){
-        if(res==1 || res==2) audio->reproducirImpacto();
+    if (audio != nullptr) {
+        if (res == 1 || res == 2) audio->reproducirImpacto();
         else audio->reproducirAgua();
     }
 
     escenaJugador->actualizarVista();
 
-    if(jugador->perdio()){
-        faseCombate=false;
-        turnoJugador=false;
+    if (jugador->perdio()) {
+        faseCombate = false;
+        turnoJugador = false;
         timerTurno->stop();
         btnGuardarSalir->setEnabled(false);
-        lblEstado->setText("Derrota.");
+        lblEstado->setText("Derrota");
 
-        if(cuentas!=nullptr){
+        if (cuentas != nullptr) {
             cuentas->limpiarPartidaGuardada();
-            cuentas->actualizarDespuesDePartida(nivelActual,false,jugador->getPuntaje(),segundosPartida);
+            cuentas->actualizarDespuesDePartida(nivelActual, false, jugador->getPuntaje(), segundosPartida);
         }
 
-        QMessageBox::critical(this,"Derrota","Tu flota ha sido destruida.");
+        QMessageBox::critical(this, "Derrota", "Tu flota ha sido destruida.");
         return;
     }
 
-    turnoJugador=true;
-    segundosRestantes=tiempoPorNivel(nivelActual);
+    turnoJugador = true;
+    segundosRestantes = tiempoPorNivel(nivelActual);
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 4px;");
     timerTurno->start(1000);
     actualizarEtiquetas();
 }
 
-void VentanaJuego::actualizarEtiquetas(){
-    Naves* naveActual=jugador->getNavePorColocar();
-    if(!faseCombate && naveActual!=nullptr){
-        lblEstado->setText(QString("Coloca tu %1 (%2 celdas)")
+void VentanaJuego::actualizarEtiquetas() {
+    Naves* naveActual = jugador->getNavePorColocar();
+    if (!faseCombate && naveActual != nullptr) {
+        lblEstado->setText(QString("Coloca %1\n(%2 celdas)")
                                .arg(naveActual->getNombre())
                                .arg(naveActual->getTamano()));
-    }else if(turnoJugador){
-        if(modoAtaque==1) lblEstado->setText("Modo: ATAQUE CRUZ listo");
-        else if(modoAtaque==2) lblEstado->setText("Modo: SONAR 3x3 listo");
-        else lblEstado->setText(QString("Nivel %1 | Tu turno").arg(nivelActual));
+    } else if (turnoJugador) {
+        if (modoAtaque == 1) lblEstado->setText("ATAQUE CRUZ\nElige objetivo");
+        else if (modoAtaque == 2) lblEstado->setText("SONAR 3x3\nElige zona");
+        else lblEstado->setText("¡Tu Turno!\nDispara a la izq.");
     }
 
     lblTiempo->setText(QString("Tiempo: %1s").arg(segundosRestantes));
-    lblEstadisticas->setText(QString("Disp: %1 | Hit: %2 | Pts: %3")
+    lblEstadisticas->setText(QString("Disparos: %1 | Aciertos: %2 (%3%) | Pts: %4 | Tiempo Total: %5s")
                                  .arg(jugador->getDisparosRealizados())
                                  .arg(jugador->getDisparosAcertados())
-                                 .arg(jugador->getPuntaje()));
-    lblFlotaEstado->setText(QString("Tuya: %1 | Enemigo: %2")
+                                 .arg(QString::number(jugador->getPorcentajePunteria(), 'f', 1))
+                                 .arg(jugador->getPuntaje())
+                                 .arg(segundosPartida));
+    lblFlotaEstado->setText(QString("Enemigo: %1/%2\nTuya: %3/%4")
+                                .arg(tableroEnemigo != nullptr ? tableroEnemigo->navesActivas() : 0)
+                                .arg(tableroEnemigo != nullptr ? tableroEnemigo->getCantidadNaves() : 0)
                                 .arg(jugador->getNavesActivas())
-                                .arg(tableroEnemigo!=nullptr ? tableroEnemigo->navesActivas():0));
+                                .arg(jugador->getMaxNaves()));
 
-    int cargas=jugador->getCargasEspeciales();
+    int cargas = jugador->getCargasEspeciales();
+    lblRacha->setText(QString("Racha: %1/3").arg(jugador->getRachaHits()));
     btnAtaqueCruz->setText(QString("Ataque Cruz (%1)").arg(cargas));
     btnAtaqueSonar->setText(QString("Sonar 3x3 (%1)").arg(cargas));
     btnAtaqueCruz->setEnabled(faseCombate && turnoJugador && jugador->tieneAtaqueEspecial());

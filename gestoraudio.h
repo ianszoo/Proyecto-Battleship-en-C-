@@ -10,7 +10,7 @@
 #include <QAudioOutput>
 #endif
 
-class GestorAudio : public QObject{
+class GestorAudio : public QObject {
     Q_OBJECT
 
 private:
@@ -30,13 +30,15 @@ private:
 
     void aplicarVolumenMusica();
     void aplicarVolumenEfectos();
-    void cargarEfecto(QSoundEffect* efecto, const QString& ruta);
+    void cargarEfecto(QSoundEffect* efecto, const QString& nombreArchivo);
+    QString buscarRutaMusica() const;
 
 public:
-    explicit GestorAudio(QObject* parent=nullptr);
+    explicit GestorAudio(QObject* parent = nullptr);
     ~GestorAudio() override;
 
     void iniciarMusica(const QString& ruta);
+    void iniciarMusicaPirates();
     void reproducirClic();
     void reproducirAgua();
     void reproducirImpacto();

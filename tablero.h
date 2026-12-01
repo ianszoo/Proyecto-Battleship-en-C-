@@ -2,14 +2,16 @@
 #define TABLERO_H
 #include "naves.h"
 
-struct Casilla{
+struct Casilla {
     char estado;
     int idBarco;
     bool hayMina;
     bool revelada;
+    bool minaDetonada;
+    int turnosRevelada;
 };
 
-class Tablero{
+class Tablero {
 private:
     Casilla** celdas;
     int n;
@@ -33,6 +35,7 @@ public:
     char getEstado(int fila, int col) const;
     int getIdBarco(int fila, int col) const;
     bool tieneMina(int fila, int col) const;
+    bool estaMinaDetonada(int fila, int col) const;
     bool casillaHundida(int fila, int col) const;
     bool estaRevelada(int fila, int col) const;
     void cargarEstadoCasilla(int fila, int col, char estado, int idBarco, bool hayMina, bool revelada);
@@ -44,7 +47,8 @@ public:
     int disparar(int fila, int col);
     bool flotaDestruida() const;
     int navesActivas() const;
-    void revelarZona3x3(int fila, int col);
+    void revelarZona3x3(int fila, int col, int duracionTurnos = 2);
+    void decrementarRevelaciones();
 };
 
 #endif

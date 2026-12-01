@@ -7,14 +7,16 @@
 #include <QPushButton>
 #include <QTimer>
 #include <QCloseEvent>
+#include <QPixmap>
 #include "jugador.h"
 #include "enemigo.h"
 #include "escenatablero.h"
 #include "gestoraudio.h"
 #include "gestorcuentas.h"
+#include "popupsonido.h"
 #include "ranking.h"
 
-class VentanaJuego : public QMainWindow{
+class VentanaJuego : public QMainWindow {
     Q_OBJECT
 
 private:
@@ -24,6 +26,7 @@ private:
     GestorCuentas* cuentas;
     GestorAudio* audio;
     Ranking* ranking;
+    PopupSonido* popupSonido;
 
     int nivelActual;
     int modoAtaque;
@@ -34,20 +37,26 @@ private:
     int segundosRestantes;
     int segundosPartida;
 
+    QPixmap imgFondoNivel;
+
     EscenaTablero* escenaJugador;
     EscenaTablero* escenaEnemigo;
     QGraphicsView* vistaJugador;
     QGraphicsView* vistaEnemigo;
 
+    QLabel* lblNivelTitulo;
     QLabel* lblEstado;
     QLabel* lblTiempo;
     QLabel* lblEstadisticas;
     QLabel* lblFlotaEstado;
+    QLabel* lblRacha;
+
     QPushButton* btnRotar;
     QPushButton* btnAleatorio;
     QPushButton* btnAtaqueNormal;
     QPushButton* btnAtaqueCruz;
     QPushButton* btnAtaqueSonar;
+    QPushButton* btnSonido;
     QPushButton* btnGuardarSalir;
     QPushButton* btnVolver;
 
@@ -58,8 +67,10 @@ private:
     void comenzarCombate();
     void iniciarTurnoEnemigo(const QString& mensaje);
     void actualizarEtiquetas();
+    void actualizarPreviewDespliegue();
 
 protected:
+    void paintEvent(QPaintEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
 
 private slots:
@@ -72,7 +83,7 @@ private slots:
     void procesarDisparoIA(int fila, int col);
 
 public:
-    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audio=nullptr, Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false, QWidget* parent=nullptr);
+    explicit VentanaJuego(GestorCuentas* cuentas = nullptr, GestorAudio* audio = nullptr, Ranking* ranking = nullptr, int nivelInicial = 1, bool cargarGuardada = false, QWidget* parent = nullptr);
     ~VentanaJuego() override;
 
 signals:

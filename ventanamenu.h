@@ -13,7 +13,7 @@
 #include "ranking.h"
 #include "ventanajuego.h"
 
-class VentanaMenu : public QMainWindow{
+class VentanaMenu : public QMainWindow {
     Q_OBJECT
 
 private:
@@ -28,6 +28,7 @@ private:
 
     QPixmap imgMenu;
     QPixmap imgRanking;
+    QPixmap imgNiveles;
     QPixmap imgMute;
 
     QRectF rectJugar;
@@ -40,6 +41,7 @@ private:
     QPushButton* btnCerrarSesion;
 
     QWidget* overlayNiveles;
+    QLabel* fondoNiveles;
     QPushButton* btnNivel1;
     QPushButton* btnNivel2;
     QPushButton* btnNivel3;
@@ -58,7 +60,7 @@ protected:
     void mousePressEvent(QMouseEvent* event) override;
 
 public:
-    explicit VentanaMenu(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, QWidget* parent=nullptr);
+    explicit VentanaMenu(GestorCuentas* cuentas = nullptr, GestorAudio* audioExterno = nullptr, QWidget* parent = nullptr);
     ~VentanaMenu() override;
 
 signals:

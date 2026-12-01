@@ -8,7 +8,7 @@
 #include <QPixmap>
 #include "gestoraudio.h"
 
-class PopupSonido : public QWidget{
+class PopupSonido : public QWidget {
     Q_OBJECT
 
 private:
@@ -26,9 +26,11 @@ private:
     void actualizarControles();
 
 public:
-    explicit PopupSonido(GestorAudio* audio, QWidget* parent=nullptr);
+    explicit PopupSonido(GestorAudio* audio, QWidget* parent = nullptr);
     void abrir();
     static QPixmap quitarFondoVerde(const QPixmap& origen, bool recortar);
+    static QPixmap limpiarFondoSprite(const QPixmap& origen);
+    static QPixmap cargarImagen(const QString& nombreBase);
 
 signals:
     void volumenCambiado();

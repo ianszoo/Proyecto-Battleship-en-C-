@@ -6,7 +6,7 @@
 #include <QPixmap>
 #include "tablero.h"
 
-class EscenaTablero : public QGraphicsScene{
+class EscenaTablero : public QGraphicsScene {
     Q_OBJECT
 
 private:
@@ -15,20 +15,31 @@ private:
 
     double offsetX;
     double offsetY;
-    double anchoCelda;
-    double altoCelda;
+    double tamAreaGrid;
 
-    QPixmap imgTablero;
-    QPixmap imgBarco1;
-    QPixmap imgBarco2;
+    int hoverFila;
+    int hoverCol;
+    bool previewActivo;
+    int previewTam;
+    bool previewHorizontal;
+
+    QPixmap imgPortaaviones;
+    QPixmap imgAcorazado;
+    QPixmap imgCrucero;
+    QPixmap imgSubmarino;
+    QPixmap imgDestructor;
 
     void obtenerDimensionesCelda(double& wCelda, double& hCelda) const;
+    QPixmap obtenerSpriteNave(const Naves* nave) const;
+    void dibujarNave(const Naves* nave, double wCelda, double hCelda, bool hundida);
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
 
 public:
-    explicit EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* parent=nullptr);
+    explicit EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* parent = nullptr);
+    void setPreviewDespliegue(bool activo, int tam = 0, bool horizontal = true);
     void actualizarVista();
 
 signals:
