@@ -17,5 +17,8 @@
         <file>imagenes/portaaviones.png</file>
         <file>imagenes/submarino.png</file>
         <file>imagenes/Pirates of the Caribbean At Worlds End Game - Soundtrack 01 - MirekS Czech (512p).mp3</file>
+        <file>imagenes/barco_hundiendose_sonido.mp3</file>
+        <file>imagenes/explosion_sonido.mp3</file>
+        <file>imagenes/splash_agua_sonido.mp3</file>
     </qresource>
 </RCC>
