@@ -191,76 +191,80 @@ VentanaJuego::~VentanaJuego() {
     delete tableroEnemigo;
 }
 
-void VentanaJuego::actualizarLayoutProporcional() {
-    double xL = 0.116, xR = 0.568, wGrid = 0.320;
-    double yTop = 0.264, hGrid = 0.541;
-    double xCentro = 0.456, wCentro = 0.082;
+void VentanaJuego::actualizarLayoutProporcional(){
+    double xL=0.114, xR=0.562, wL=0.330, wR=0.334;
+    double yTop=0.246, hGrid=0.588;
+    double xCentro=0.455, wCentro=0.082;
 
-    if (nivelActual == 1) {
-        xL = 0.127;
-        xR = 0.588;
-        wGrid = 0.316;
-        yTop = 0.285;
-        hGrid = 0.542;
-        xCentro = 0.453;
-        wCentro = 0.094;
-    } else if (nivelActual == 2) {
-        xL = 0.116;
-        xR = 0.568;
-        wGrid = 0.320;
-        yTop = 0.264;
-        hGrid = 0.541;
-        xCentro = 0.456;
-        wCentro = 0.082;
-    } else {
-        xL = 0.114;
-        xR = 0.564;
-        wGrid = 0.334;
-        yTop = 0.273;
-        hGrid = 0.549;
-        xCentro = 0.456;
-        wCentro = 0.076;
+    if(nivelActual==1){
+        xL=0.124;
+        xR=0.564;
+        wL=0.329;
+        wR=0.337;
+        yTop=0.270;
+        hGrid=0.568;
+        xCentro=0.460;
+        wCentro=0.082;
+    }else if(nivelActual==2){
+        xL=0.114;
+        xR=0.562;
+        wL=0.330;
+        wR=0.334;
+        yTop=0.246;
+        hGrid=0.588;
+        xCentro=0.455;
+        wCentro=0.082;
+    }else{
+        xL=0.109;
+        xR=0.561;
+        wL=0.334;
+        wR=0.341;
+        yTop=0.242;
+        hGrid=0.592;
+        xCentro=0.451;
+        wCentro=0.082;
     }
 
     vistaEnemigo->setGeometry(
-        static_cast<int>(width() * xL),
-        static_cast<int>(height() * yTop),
-        static_cast<int>(width() * wGrid),
-        static_cast<int>(height() * hGrid)
+        static_cast<int>(width()*xL),
+        static_cast<int>(height()*yTop),
+        static_cast<int>(width()*wL),
+        static_cast<int>(height()*hGrid)
         );
     vistaJugador->setGeometry(
-        static_cast<int>(width() * xR),
-        static_cast<int>(height() * yTop),
-        static_cast<int>(width() * wGrid),
-        static_cast<int>(height() * hGrid)
+        static_cast<int>(width()*xR),
+        static_cast<int>(height()*yTop),
+        static_cast<int>(width()*wR),
+        static_cast<int>(height()*hGrid)
         );
     panelCentro->setGeometry(
-        static_cast<int>(width() * xCentro),
-        static_cast<int>(height() * yTop),
-        static_cast<int>(width() * wCentro),
-        static_cast<int>(height() * hGrid)
+        static_cast<int>(width()*xCentro),
+        static_cast<int>(height()*yTop),
+        static_cast<int>(width()*wCentro),
+        static_cast<int>(height()*hGrid)
         );
     barraInferior->setGeometry(
-        static_cast<int>(width() * 0.030),
-        static_cast<int>(height() * 0.880),
-        static_cast<int>(width() * 0.940),
-        static_cast<int>(height() * 0.088)
+        static_cast<int>(width()*0.030),
+        static_cast<int>(height()*0.880),
+        static_cast<int>(width()*0.940),
+        static_cast<int>(height()*0.088)
         );
-    if (popupSonido != nullptr) {
-        popupSonido->setGeometry(0, 0, width(), height());
+    if(popupSonido!=nullptr){
+        popupSonido->setGeometry(0,0,width(),height());
     }
 
-    if (escenaEnemigo != nullptr && vistaEnemigo->viewport()->width() > 0 && vistaEnemigo->viewport()->height() > 0) {
+    if(escenaEnemigo!=nullptr && vistaEnemigo->width()>0 && vistaEnemigo->height()>0){
+        vistaEnemigo->setSceneRect(0,0,400,400);
         vistaEnemigo->resetTransform();
-        vistaEnemigo->scale(vistaEnemigo->viewport()->width() / 400.0,
-                            vistaEnemigo->viewport()->height() / 400.0);
+        vistaEnemigo->scale(vistaEnemigo->width()/400.0,vistaEnemigo->height()/400.0);
     }
-    if (escenaJugador != nullptr && vistaJugador->viewport()->width() > 0 && vistaJugador->viewport()->height() > 0) {
+    if(escenaJugador!=nullptr && vistaJugador->width()>0 && vistaJugador->height()>0){
+        vistaJugador->setSceneRect(0,0,400,400);
         vistaJugador->resetTransform();
-        vistaJugador->scale(vistaJugador->viewport()->width() / 400.0,
-                            vistaJugador->viewport()->height() / 400.0);
+        vistaJugador->scale(vistaJugador->width()/400.0,vistaJugador->height()/400.0);
     }
 }
+
 void VentanaJuego::resizeEvent(QResizeEvent* event) {
     QMainWindow::resizeEvent(event);
     actualizarLayoutProporcional();
@@ -595,85 +599,98 @@ void VentanaJuego::iniciarTurnoEnemigo(const QString& mensaje) {
     enemigoIA->start();
 }
 
-void VentanaJuego::manejarClicEnemigo(int fila, int col) {
-    if (!faseCombate || !turnoJugador) return;
+void VentanaJuego::manejarClicEnemigo(int fila, int col){
+    if(!faseCombate || !turnoJugador) return;
 
-    int res = 0;
-    if (modoAtaque == 1 && jugador->tieneAtaqueEspecial()) {
+    int res=0;
+    if(modoAtaque==1 && jugador->tieneAtaqueEspecial()){
         tableroEnemigo->decrementarRevelaciones();
-        res = jugador->usarAtaqueCruz(tableroEnemigo, fila, col);
-        if (res == -1) return;
-        modoAtaque = 0;
-        if (audio != nullptr) audio->reproducirImpacto();
-    } else if (modoAtaque == 2 && jugador->tieneAtaqueEspecial()) {
+        res=jugador->usarAtaqueCruz(tableroEnemigo,fila,col);
+        if(res==-1) return;
+        modoAtaque=0;
+        if(audio!=nullptr){
+            audio->reproducirDisparo();
+            if(res>0){
+                QTimer::singleShot(220,this,[this](){
+                    if(audio!=nullptr) audio->reproducirImpacto();
+                });
+            }
+        }
+    }else if(modoAtaque==2 && jugador->tieneAtaqueEspecial()){
         tableroEnemigo->decrementarRevelaciones();
-        int detectados = jugador->usarAtaqueSonar(tableroEnemigo, fila, col);
-        if (detectados == -1) return;
-        modoAtaque = 0;
-        if (audio != nullptr) audio->reproducirClic();
+        int detectados=jugador->usarAtaqueSonar(tableroEnemigo,fila,col);
+        if(detectados==-1) return;
+        modoAtaque=0;
+        if(audio!=nullptr) audio->reproducirClic();
         escenaEnemigo->actualizarVista();
         actualizarEtiquetas();
-        QMessageBox::information(this, "Sonar 3x3", QString("Celdas enemigas detectadas (temporal): %1").arg(detectados));
+        QMessageBox::information(this,"Sonar 3x3",QString("Celdas enemigas detectadas (temporal): %1").arg(detectados));
         iniciarTurnoEnemigo("Turno del Enemigo...");
         return;
-    } else {
-        res = jugador->realizarDisparo(tableroEnemigo, fila, col);
-        if (res == -1) return;
-        if (res != 3) {
+    }else{
+        res=jugador->realizarDisparo(tableroEnemigo,fila,col);
+        if(res==-1) return;
+        if(res!=3){
             tableroEnemigo->decrementarRevelaciones();
         }
-        if (audio != nullptr) {
-            if (res == 1 || res == 2) audio->reproducirImpacto();
-            else audio->reproducirAgua();
+        if(audio!=nullptr){
+            audio->reproducirDisparo();
+            bool fueImpacto=(res==1 || res==2);
+            QTimer::singleShot(220,this,[this,fueImpacto](){
+                if(audio!=nullptr){
+                    if(fueImpacto) audio->reproducirImpacto();
+                    else audio->reproducirAgua();
+                }
+            });
         }
     }
 
     escenaEnemigo->actualizarVista();
     actualizarEtiquetas();
 
-    if (tableroEnemigo->flotaDestruida()) {
-        faseCombate = false;
-        turnoJugador = false;
+    if(tableroEnemigo->flotaDestruida()){
+        faseCombate=false;
+        turnoJugador=false;
         timerTurno->stop();
         btnGuardarSalir->setEnabled(false);
         lblEstado->setText("¡Victoria!");
 
-        if (cuentas != nullptr) {
+        if(cuentas!=nullptr){
             cuentas->limpiarPartidaGuardada();
-            cuentas->actualizarDespuesDePartida(nivelActual, true, jugador->getPuntaje(), segundosPartida);
+            cuentas->actualizarDespuesDePartida(nivelActual,true,jugador->getPuntaje(),segundosPartida);
         }
-        if (ranking != nullptr) {
-            ranking->agregarRegistro(*jugador, segundosPartida);
+        if(ranking!=nullptr){
+            ranking->agregarRegistro(*jugador,segundosPartida);
         }
 
-        if (nivelActual < 3) {
-            QMessageBox::StandardButton resp = QMessageBox::question(
+        if(nivelActual<3){
+            QMessageBox::StandardButton resp=QMessageBox::question(
                 this,
                 "¡Victoria!",
                 QString("Has hundido la flota enemiga en %1s (Punteria: %2%).\n¿Deseas avanzar al Nivel %3?")
                     .arg(segundosPartida)
-                    .arg(QString::number(jugador->getPorcentajePunteria(), 'f', 1))
-                    .arg(nivelActual + 1),
+                    .arg(QString::number(jugador->getPorcentajePunteria(),'f',1))
+                    .arg(nivelActual+1),
                 QMessageBox::Yes | QMessageBox::No
                 );
-            if (resp == QMessageBox::Yes) {
-                iniciarNivel(nivelActual + 1);
+            if(resp==QMessageBox::Yes){
+                iniciarNivel(nivelActual+1);
                 return;
             }
-        } else {
+        }else{
             QMessageBox::information(
                 this,
                 "¡Victoria Total!",
                 QString("Completaste el Nivel 3 en %1s con %2 puntos y %3% de punteria.")
                     .arg(segundosPartida)
                     .arg(jugador->getPuntaje())
-                    .arg(QString::number(jugador->getPorcentajePunteria(), 'f', 1))
+                    .arg(QString::number(jugador->getPorcentajePunteria(),'f',1))
                 );
         }
         return;
     }
 
-    QString msg = (res == 3) ? "¡Mina marina!\n3x3 revelado" : "Turno Enemigo";
+    QString msg=(res==3) ? "¡Mina marina!\n3x3 revelado":"Turno Enemigo";
     iniciarTurnoEnemigo(msg);
 }
 

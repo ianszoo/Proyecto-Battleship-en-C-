@@ -36,10 +36,10 @@ VentanaMenu::VentanaMenu(GestorCuentas* cuentas, GestorAudio* audioExterno, QWid
     rectVolver = QRectF(0.385, 0.856, 0.230, 0.124);
 
     // Zonas exactas sobre la imagen NivelesImg (3 islas + boton <- BACK)
-    rectNivelesBack = QRectF(0.028, 0.098, 0.158, 0.094);
-    rectNivel1 = QRectF(0.075, 0.370, 0.255, 0.410);
-    rectNivel2 = QRectF(0.375, 0.355, 0.250, 0.455);
-    rectNivel3 = QRectF(0.670, 0.325, 0.255, 0.445);
+    rectNivelesBack=QRectF(0.017,0.044,0.148,0.094);
+    rectNivel1=QRectF(0.060,0.360,0.270,0.320);
+    rectNivel2=QRectF(0.365,0.370,0.265,0.440);
+    rectNivel3=QRectF(0.665,0.270,0.275,0.425);
 
     crearBarraUsuario();
 

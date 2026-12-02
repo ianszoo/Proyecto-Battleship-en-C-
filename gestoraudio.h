@@ -10,13 +10,15 @@
 #include <QAudioOutput>
 #endif
 
-class GestorAudio : public QObject {
+class GestorAudio : public QObject{
     Q_OBJECT
 
 private:
     QMediaPlayer* reproductorMusica;
+    QMediaPlayer* reproductorDisparo;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     QAudioOutput* salidaMusica;
+    QAudioOutput* salidaDisparo;
 #endif
     QSoundEffect* efectoClic;
     QSoundEffect* efectoAgua;
@@ -27,19 +29,22 @@ private:
     bool musicaSilenciada;
     bool efectosSilenciados;
     bool musicaCargada;
+    bool disparoCargado;
 
     void aplicarVolumenMusica();
     void aplicarVolumenEfectos();
     void cargarEfecto(QSoundEffect* efecto, const QString& nombreArchivo);
+    void cargarDisparo();
     QString buscarRutaMusica() const;
 
 public:
-    explicit GestorAudio(QObject* parent = nullptr);
+    explicit GestorAudio(QObject* parent=nullptr);
     ~GestorAudio() override;
 
     void iniciarMusica(const QString& ruta);
     void iniciarMusicaPirates();
     void reproducirClic();
+    void reproducirDisparo();
     void reproducirAgua();
     void reproducirImpacto();
 
