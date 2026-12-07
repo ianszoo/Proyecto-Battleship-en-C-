@@ -1,32 +1,19 @@
 #ifndef VENTANALOGIN_H
 #define VENTANALOGIN_H
 
-#include <QMainWindow>
-#include <QPixmap>
-#include <QRectF>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QLabel>
-#include <QResizeEvent>
-#include <QKeyEvent>
+#include "ventanabase.h"
 #include "gestorcuentas.h"
-#include "gestoraudio.h"
-#include "popupsonido.h"
 #include "ventanamenu.h"
 
-class VentanaLogin : public QMainWindow {
+class VentanaLogin : public VentanaBase{
     Q_OBJECT
 
 private:
     GestorCuentas* gestorCuentas;
-    GestorAudio* audio;
     VentanaMenu* ventanaMenu;
-    PopupSonido* popupSonido;
-
-    QPixmap imgFondo;
-    QPixmap imgMute;
-    QRectF rectBocina;
-    bool hoverBocina;
     bool passwordVisible;
 
     QWidget* cajaLogin;
@@ -38,24 +25,21 @@ private:
     QPushButton* btnSalirApp;
     QLabel* lblMensaje;
 
-    QRect obtenerRectBocina() const;
     void abrirMenuPrincipal();
-    void actualizarLayoutProporcional();
 
 protected:
-    void paintEvent(QPaintEvent* event) override;
-    void resizeEvent(QResizeEvent* event) override;
-    void mouseMoveEvent(QMouseEvent* event) override;
-    void mousePressEvent(QMouseEvent* event) override;
-    void keyPressEvent(QKeyEvent* event) override;
+    void alRedimensionar() override;
+    void alPresionarEscape() override;
 
 private slots:
     void alternarVerPassword();
     void intentarLogin();
     void intentarRegistro();
+    void salirAplicacion();
+    void alCerrarSesionMenu();
 
 public:
-    explicit VentanaLogin(QWidget* parent = nullptr);
+    explicit VentanaLogin(QWidget* parent=nullptr);
     ~VentanaLogin() override;
 };
 

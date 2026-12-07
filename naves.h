@@ -1,18 +1,18 @@
 #ifndef NAVES_H
 #define NAVES_H
 
-class Naves
-{
+class Naves{
 private:
     char nombre[20];
     int tamano;
     int impactos;
     bool horizontal;
     int fila, col;
+
 public:
     Naves();
     Naves(const char* nombre, int tamano);
-    ~Naves();
+    virtual ~Naves();
 
     void colocar(int fila, int col, bool horizontal);
     void rotar();
@@ -26,6 +26,44 @@ public:
     int getCol() const;
     bool esHorizontal() const;
     const char* getNombre() const;
+
+    virtual int getPuntosHundimiento() const;
+    virtual const char* getTipoClase() const;
 };
 
-#endif // NAVES_H
+class Portaaviones : public Naves{
+public:
+    Portaaviones();
+    int getPuntosHundimiento() const override;
+    const char* getTipoClase() const override;
+};
+
+class Acorazado : public Naves{
+public:
+    Acorazado();
+    int getPuntosHundimiento() const override;
+    const char* getTipoClase() const override;
+};
+
+class Crucero : public Naves{
+public:
+    Crucero(const char* nombre="Crucero");
+    int getPuntosHundimiento() const override;
+    const char* getTipoClase() const override;
+};
+
+class Submarino : public Naves{
+public:
+    Submarino();
+    int getPuntosHundimiento() const override;
+    const char* getTipoClase() const override;
+};
+
+class Destructor : public Naves{
+public:
+    Destructor(const char* nombre="Destructor");
+    int getPuntosHundimiento() const override;
+    const char* getTipoClase() const override;
+};
+
+#endif //NAVES_H

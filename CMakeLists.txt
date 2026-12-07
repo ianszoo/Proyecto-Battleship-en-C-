@@ -29,6 +29,7 @@ add_executable(Battleship
     gestorcuentas.h gestorcuentas.cpp
     ventanalogin.h ventanalogin.cpp
     popupsonido.h popupsonido.cpp
+    ventanabase.h ventanabase.cpp
 )
 
 target_link_libraries(Battleship PRIVATE

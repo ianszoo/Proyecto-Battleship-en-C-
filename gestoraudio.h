@@ -3,14 +3,11 @@
 
 #include <QObject>
 #include <QMediaPlayer>
+#include <QAudioOutput>
 #include <QSoundEffect>
 #include <QString>
 
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-#include <QAudioOutput>
-#endif
-
-class GestorAudio : public QObject {
+class GestorAudio : public QObject{
     Q_OBJECT
 
 private:
@@ -19,13 +16,13 @@ private:
     QMediaPlayer* reproductorAgua;
     QMediaPlayer* reproductorImpacto;
     QMediaPlayer* reproductorHundido;
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+
     QAudioOutput* salidaMusica;
     QAudioOutput* salidaDisparo;
     QAudioOutput* salidaAgua;
     QAudioOutput* salidaImpacto;
     QAudioOutput* salidaHundido;
-#endif
+
     QSoundEffect* efectoClic;
 
     int volumenMusica;
@@ -40,13 +37,13 @@ private:
 
     void aplicarVolumenMusica();
     void aplicarVolumenEfectos();
-    void cargarEfecto(QSoundEffect* efecto, const QString& nombreArchivo);
-    void cargarSonidoMedia(QMediaPlayer* reproductor, bool& banderaCargado,
-                           const char* nombre1, const char* nombre2, const char* tagTemp);
-    QString buscarRutaMusica() const;
+    void cargarClic();
+    void cargarEfectoMedia(QMediaPlayer* player, bool& cargado, const char* nombre1, const char* nombre2);
+    void reproducirEfecto(QMediaPlayer* player, bool cargado);
+    QString buscarMusicaEnRecursos() const;
 
 public:
-    explicit GestorAudio(QObject* parent = nullptr);
+    explicit GestorAudio(QObject* parent=nullptr);
     ~GestorAudio() override;
 
     void iniciarMusica(const QString& ruta);

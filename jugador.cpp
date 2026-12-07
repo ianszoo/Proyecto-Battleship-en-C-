@@ -116,7 +116,6 @@ int Jugador::realizarDisparo(Tablero* tableroEnemigo, int fila, int col){
     }
 
     int resultado=tableroEnemigo->disparar(fila,col);
-
     if(resultado==-1){
         return -1;
     }
@@ -135,7 +134,8 @@ int Jugador::realizarDisparo(Tablero* tableroEnemigo, int fila, int col){
 
         if(resultado==2){
             barcosHundidos++;
-            ptj+=250;
+            Naves* hundido=tableroEnemigo->getUltimoBarcoHundido();
+            ptj+=(hundido!=nullptr) ? hundido->getPuntosHundimiento():250;
         }
 
         if(nivelActual==3 && rachaAciertos>=3){
@@ -177,7 +177,8 @@ int Jugador::usarAtaqueCruz(Tablero* tableroEnemigo, int fila, int col){
                     ptj+=100;
                     if(res==2){
                         barcosHundidos++;
-                        ptj+=250;
+                        Naves* hundido=tableroEnemigo->getUltimoBarcoHundido();
+                        ptj+=(hundido!=nullptr) ? hundido->getPuntosHundimiento():250;
                     }
                 }
             }

@@ -8,7 +8,12 @@
 #include <QPixmap>
 #include "gestoraudio.h"
 
-class PopupSonido : public QWidget {
+struct PuntoFondo{
+    int x;
+    int y;
+};
+
+class PopupSonido : public QWidget{
     Q_OBJECT
 
 private:
@@ -24,9 +29,17 @@ private:
     QPushButton* btnCerrarSonido;
 
     void actualizarControles();
+    static bool esPixelFondo(QRgb px);
+
+private slots:
+    void onSliderMusica(int valor);
+    void onSliderEfectos(int valor);
+    void onMuteMusica();
+    void onMuteEfectos();
+    void onCerrar();
 
 public:
-    explicit PopupSonido(GestorAudio* audio, QWidget* parent = nullptr);
+    explicit PopupSonido(GestorAudio* audio, QWidget* parent=nullptr);
     void abrir();
     static QPixmap quitarFondoVerde(const QPixmap& origen, bool recortar);
     static QPixmap limpiarFondoSprite(const QPixmap& origen);
