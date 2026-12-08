@@ -32,6 +32,7 @@ add_executable(Battleship
     ventanabase.h ventanabase.cpp
     popupextras.h
     popupextras.cpp
+    utilidadesmemoria.h
 )
 
 target_link_libraries(Battleship PRIVATE

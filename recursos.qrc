@@ -33,5 +33,11 @@
         <file>imagenes/trofeo3.png</file>
         <file>imagenes/trofeo4.png</file>
         <file>imagenes/instruccionesbtn.png</file>
+        <file>imagenes/agua1.png</file>
+        <file>imagenes/agua2.png</file>
+        <file>imagenes/agua3.png</file>
+        <file>imagenes/explosion1.png</file>
+        <file>imagenes/explosion2.png</file>
+        <file>imagenes/explosion3.png</file>
     </qresource>
 </RCC>

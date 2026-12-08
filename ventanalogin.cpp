@@ -168,6 +168,6 @@ void VentanaLogin::abrirMenuPrincipal(){
     ventanaMenu=new VentanaMenu(gestorCuentas,audio);
     connect(ventanaMenu,&VentanaMenu::cerrarSesionSolicitado,this,&VentanaLogin::alCerrarSesionMenu);
 
-    hide();
     ventanaMenu->showFullScreen();
+    hide();
 }

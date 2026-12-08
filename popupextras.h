@@ -8,7 +8,7 @@
 #include "gestoraudio.h"
 #include "gestorcuentas.h"
 
-class PopupInstrucciones : public QWidget {
+class PopupInstrucciones : public QWidget{
     Q_OBJECT
 
 private:
@@ -32,14 +32,14 @@ protected:
     void keyPressEvent(QKeyEvent* event) override;
 
 public:
-    explicit PopupInstrucciones(GestorAudio* audio, QWidget* parent = nullptr);
+    explicit PopupInstrucciones(GestorAudio* audio, QWidget* parent=nullptr);
     void abrir();
 
 signals:
     void cerrado();
 };
 
-class PopupTrofeos : public QWidget {
+class PopupTrofeos : public QWidget{
     Q_OBJECT
 
 private:
@@ -59,13 +59,14 @@ private:
 
 private slots:
     void cerrarPopup();
+    void onBotonComprarClick();
 
 public:
-    explicit PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* parent = nullptr);
+    explicit PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* parent=nullptr);
     void abrir();
 
 signals:
     void trofeoComprado();
 };
 
-#endif // POPUPEXTRAS_H
+#endif

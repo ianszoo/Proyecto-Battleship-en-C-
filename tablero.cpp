@@ -9,52 +9,62 @@ Tablero::Tablero(int n, int maxNaves){
     cantidadNaves=0;
     ultimoBarcoHundido=nullptr;
 
-    celdas=new Casilla*[n];
-    for(int i=0; i<n; i++){
-        celdas[i]=new Casilla[n];
-    }
+    Casilla vacia={'~',-1,false,false,false,0,2};
+    celdas=crearMatriz2D<Casilla>(n,n,vacia);
 
     flota=new Naves*[maxNaves];
     for(int i=0; i<maxNaves; i++){
         flota[i]=nullptr;
     }
-
-    inicializar();
 }
 
 Tablero::~Tablero(){
-    for(int i=0; i<n; i++){
-        delete[] celdas[i];
-    }
-    delete[] celdas;
+    liberarMatriz2D(celdas,n);
     for(int i=0; i<cantidadNaves; i++){
         delete flota[i];
     }
     delete[] flota;
-    celdas=nullptr;
     flota=nullptr;
     ultimoBarcoHundido=nullptr;
 }
 
 int Tablero::tamanoPorNivel(int nivel){
-    if(nivel==1) return 8;
-    if(nivel==2) return 10;
+    if(nivel==1){
+        return 8;
+    }
+    if(nivel==2){
+        return 10;
+    }
     return 14;
 }
 
 int Tablero::maxNavesPorNivel(int nivel){
-    if(nivel==1) return 3;
-    if(nivel==2) return 5;
+    if(nivel==1){
+        return 3;
+    }
+    if(nivel==2){
+        return 5;
+    }
     return 7;
 }
 
 Naves* Tablero::crearNavePorNombre(const char* nombre, int tam){
     if(nombre!=nullptr){
-        if(std::strstr(nombre,"Portaaviones")!=nullptr) return new Portaaviones();
-        if(std::strstr(nombre,"Acorazado")!=nullptr) return new Acorazado();
-        if(std::strstr(nombre,"Submarino")!=nullptr) return new Submarino();
-        if(std::strstr(nombre,"Crucero")!=nullptr) return new Crucero(nombre);
-        if(std::strstr(nombre,"Destructor")!=nullptr) return new Destructor(nombre);
+        if(std::strstr(nombre,"Portaaviones")!=nullptr){
+            return new Portaaviones();
+        }
+        if(std::strstr(nombre,"Acorazado")!=nullptr){
+            return new Acorazado();
+        }
+        if(std::strstr(nombre,"Submarino")!=nullptr){
+            return new Submarino();
+        }
+        if(std::strstr(nombre,"Crucero")!=nullptr){
+            return new Crucero(nombre);
+        }
+        if(std::strstr(nombre,"Destructor")!=nullptr){
+            return new Destructor(nombre);
+        }
     }
     return new Naves(nombre,tam);
 }
@@ -69,6 +79,7 @@ void Tablero::inicializar(){
             celdas[i][j].revelada=false;
             celdas[i][j].minaDetonada=false;
             celdas[i][j].turnosRevelada=0;
+            celdas[i][j].frameAnimacion=2;
         }
     }
     for(int i=0; i<cantidadNaves; i++){
@@ -108,8 +119,13 @@ bool Tablero::coordenadaValida(int fila, int col) const{
     return (fila>=0 && fila<n && col>=0 && col<n);
 }
 
-int Tablero::getN() const{ return n; }
-int Tablero::getCantidadNaves() const{ return cantidadNaves; }
+int Tablero::getN() const{
+    return n;
+}
+
+int Tablero::getCantidadNaves() const{
+    return cantidadNaves;
+}
 
 Naves* Tablero::getNave(int indice) const{
     if(indice<0 || indice>=cantidadNaves){
@@ -123,65 +139,97 @@ Naves* Tablero::getUltimoBarcoHundido() const{
 }
 
 char Tablero::getEstado(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return '?';
+    if(!coordenadaValida(fila,col)){
+        return '?';
+    }
     return celdas[fila][col].estado;
 }
 
 int Tablero::getIdBarco(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return -1;
+    if(!coordenadaValida(fila,col)){
+        return -1;
+    }
     return celdas[fila][col].idBarco;
 }
 
 bool Tablero::tieneMina(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return false;
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
     return celdas[fila][col].hayMina;
 }
 
 bool Tablero::estaMinaDetonada(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return false;
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
     return celdas[fila][col].minaDetonada;
 }
 
 int Tablero::getTurnosRevelada(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return 0;
+    if(!coordenadaValida(fila,col)){
+        return 0;
+    }
     return celdas[fila][col].turnosRevelada;
 }
 
+int Tablero::getFrameAnimacion(int fila, int col) const{
+    if(!coordenadaValida(fila,col)){
+        return 2;
+    }
+    return celdas[fila][col].frameAnimacion;
+}
+
 bool Tablero::casillaHundida(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return false;
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
     int id=celdas[fila][col].idBarco;
-    if(id<0 || id>=cantidadNaves) return false;
+    if(id<0 || id>=cantidadNaves){
+        return false;
+    }
     return (*(flota+id))->estaHundida();
 }
 
 bool Tablero::estaRevelada(int fila, int col) const{
-    if(!coordenadaValida(fila,col)) return false;
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
     return celdas[fila][col].revelada;
 }
 
 void Tablero::cargarEstadoCasilla(int fila, int col, char estado, int idBarco, bool hayMina, bool revelada, bool minaDetonada, int turnosRevelada){
-    if(!coordenadaValida(fila,col)) return;
+    if(!coordenadaValida(fila,col)){
+        return;
+    }
     celdas[fila][col].estado=estado;
     celdas[fila][col].idBarco=idBarco;
     celdas[fila][col].hayMina=hayMina;
     celdas[fila][col].revelada=revelada;
     celdas[fila][col].minaDetonada=minaDetonada;
     celdas[fila][col].turnosRevelada=(turnosRevelada>=0) ? turnosRevelada:(revelada ? 2:0);
+    celdas[fila][col].frameAnimacion=2;
 }
 
 bool Tablero::agregarNave(Naves* nave){
-    if(nave==nullptr || cantidadNaves>=maxNaves) return false;
+    if(nave==nullptr || cantidadNaves>=maxNaves){
+        return false;
+    }
     *(flota+cantidadNaves)=nave;
     cantidadNaves++;
     return true;
 }
 
 bool Tablero::validarNave(int fila, int col, int tam, bool horizontal) const{
-    if(!coordenadaValida(fila,col)) return false;
+    if(!coordenadaValida(fila,col)){
+        return false;
+    }
 
     int filaFinal=horizontal ? fila:fila+tam-1;
     int colFinal=horizontal ? col+tam-1:col;
-    if(!coordenadaValida(filaFinal,colFinal)) return false;
+    if(!coordenadaValida(filaFinal,colFinal)){
+        return false;
+    }
 
     for(int i=0; i<tam; i++){
         int f=horizontal ? fila:fila+i;
@@ -195,11 +243,15 @@ bool Tablero::validarNave(int fila, int col, int tam, bool horizontal) const{
 }
 
 bool Tablero::colocarNave(int idNave, int fila, int col, bool horizontal){
-    if(idNave<0 || idNave>=cantidadNaves) return false;
+    if(idNave<0 || idNave>=cantidadNaves){
+        return false;
+    }
     Naves* nave=*(flota+idNave);
 
     int tam=nave->getTamano();
-    if(!validarNave(fila,col,tam,horizontal)) return false;
+    if(!validarNave(fila,col,tam,horizontal)){
+        return false;
+    }
 
     for(int i=0; i<tam; i++){
         int f=horizontal ? fila:fila+i;
@@ -214,7 +266,9 @@ bool Tablero::colocarNave(int idNave, int fila, int col, bool horizontal){
 }
 
 int Tablero::disparar(int fila, int col){
-    if(!coordenadaValida(fila,col)) return -1;
+    if(!coordenadaValida(fila,col)){
+        return -1;
+    }
 
     Casilla* casilla=*(celdas+fila)+col;
     if(casilla->estado=='X' || casilla->estado=='O'){
@@ -223,6 +277,7 @@ int Tablero::disparar(int fila, int col){
 
     if(casilla->estado=='~'){
         casilla->estado='O';
+        casilla->frameAnimacion=0;
         if(casilla->hayMina){
             casilla->hayMina=false;
             casilla->minaDetonada=true;
@@ -234,6 +289,7 @@ int Tablero::disparar(int fila, int col){
 
     if(casilla->estado=='B'){
         casilla->estado='X';
+        casilla->frameAnimacion=0;
         int id=casilla->idBarco;
         if(id>=0 && id<cantidadNaves){
             Naves* nave=*(flota+id);
@@ -251,8 +307,23 @@ int Tablero::disparar(int fila, int col){
     return -1;
 }
 
+bool Tablero::avanzarAnimaciones(){
+    bool huboCambio=false;
+    for(int i=0; i<n; i++){
+        for(int j=0; j<n; j++){
+            if((celdas[i][j].estado=='O' || celdas[i][j].estado=='X') && celdas[i][j].frameAnimacion<2){
+                celdas[i][j].frameAnimacion++;
+                huboCambio=true;
+            }
+        }
+    }
+    return huboCambio;
+}
+
 bool Tablero::flotaDestruida() const{
-    if(cantidadNaves==0) return false;
+    if(cantidadNaves==0){
+        return false;
+    }
     for(int i=0; i<cantidadNaves; i++){
         Naves* nave=*(flota+i);
         if(nave!=nullptr && !nave->estaHundida()){
@@ -313,7 +384,9 @@ void Tablero::colocarFlotaAleatoria(){
 
         for(int i=0; i<cantidadNaves; i++){
             Naves* nave=*(flota+i);
-            if(nave==nullptr) continue;
+            if(nave==nullptr){
+                continue;
+            }
 
             bool colocada=false;
             int intentos=0;
@@ -337,7 +410,9 @@ void Tablero::colocarFlotaAleatoria(){
 }
 
 void Tablero::colocarMinas(int cantidad){
-    if(cantidad<=0) return;
+    if(cantidad<=0){
+        return;
+    }
 
     int disponibles=0;
     for(int i=0; i<n; i++){

@@ -1,7 +1,8 @@
 #include "enemigo.h"
 #include <QRandomGenerator>
 
-PilaCoordenadas::PilaCoordenadas() : tope(nullptr){}
+PilaCoordenadas::PilaCoordenadas() : tope(nullptr){
+}
 
 PilaCoordenadas::~PilaCoordenadas(){
     limpiar();
@@ -30,7 +31,8 @@ bool PilaCoordenadas::estaVacia() const{
 
 void PilaCoordenadas::limpiar(){
     Coordenada aux;
-    while(pop(aux)){}
+    while(pop(aux)){
+    }
 }
 
 Enemigo::Enemigo(QObject* parent)
@@ -57,16 +59,8 @@ void Enemigo::reservarMemoria(int tam, int cantBarcos){
     n=tam;
     cantidadBarcosNivel=cantBarcos;
 
-    registroRadar=new int*[n];
-    mapaProbabilidad=new int*[n];
-    for(int i=0; i<n; i++){
-        registroRadar[i]=new int[n];
-        mapaProbabilidad[i]=new int[n];
-        for(int j=0; j<n; j++){
-            registroRadar[i][j]=0;
-            mapaProbabilidad[i][j]=0;
-        }
-    }
+    registroRadar=crearMatriz2D<int>(n,n,0);
+    mapaProbabilidad=crearMatriz2D<int>(n,n,0);
 
     tamaniosBarcos=new int[cantidadBarcosNivel];
     barcosVivos=new bool[cantidadBarcosNivel];
@@ -76,21 +70,8 @@ void Enemigo::reservarMemoria(int tam, int cantBarcos){
 }
 
 void Enemigo::liberarMemoria(){
-    if(registroRadar!=nullptr){
-        for(int i=0; i<n; i++){
-            delete[] registroRadar[i];
-        }
-        delete[] registroRadar;
-        registroRadar=nullptr;
-    }
-
-    if(mapaProbabilidad!=nullptr){
-        for(int i=0; i<n; i++){
-            delete[] mapaProbabilidad[i];
-        }
-        delete[] mapaProbabilidad;
-        mapaProbabilidad=nullptr;
-    }
+    liberarMatriz2D(registroRadar,n);
+    liberarMatriz2D(mapaProbabilidad,n);
 
     if(tamaniosBarcos!=nullptr){
         delete[] tamaniosBarcos;
@@ -179,10 +160,14 @@ void Enemigo::apilarVecinosCardinales(int fila, int col){
 }
 
 bool Enemigo::hayImpactosPendientes() const{
-    if(registroRadar==nullptr) return false;
+    if(registroRadar==nullptr){
+        return false;
+    }
     for(int i=0; i<n; i++){
         for(int j=0; j<n; j++){
-            if(registroRadar[i][j]==2) return true;
+            if(registroRadar[i][j]==2){
+                return true;
+            }
         }
     }
     return false;
@@ -231,20 +216,9 @@ void Enemigo::marcarBarcoHundidoEnRadar(int fila, int col){
     }
 
     if(tamHundido==0){
-        bool** visitados=new bool*[n];
-        for(int i=0; i<n; i++){
-            visitados[i]=new bool[n];
-            for(int j=0; j<n; j++){
-                visitados[i][j]=false;
-            }
-        }
-
+        bool** visitados=crearMatriz2D<bool>(n,n,false);
         tamHundido=contarConectadosRecursivo(fila,col,visitados);
-
-        for(int i=0; i<n; i++){
-            delete[] visitados[i];
-        }
-        delete[] visitados;
+        liberarMatriz2D(visitados,n);
     }
 
     for(int i=0; i<cantidadBarcosNivel; i++){
@@ -266,7 +240,9 @@ int Enemigo::obtenerMinimoBarcoVivo() const{
 }
 
 void Enemigo::registrarResultadoDisparo(int fila, int col, int resultado){
-    if(!coordenadaValida(fila,col)) return;
+    if(!coordenadaValida(fila,col)){
+        return;
+    }
 
     if(resultado==0 || resultado==3){
         registroRadar[fila][col]=1;
@@ -316,7 +292,9 @@ Coordenada Enemigo::calcularDisparoNivel1(){
 }
 
 void Enemigo::sincronizarDesdeTablero(Tablero* tableroJugador){
-    if(tableroJugador==nullptr || registroRadar==nullptr) return;
+    if(tableroJugador==nullptr || registroRadar==nullptr){
+        return;
+    }
 
     tableroObjetivo=tableroJugador;
     pilaObjetivos.limpiar();
@@ -331,9 +309,13 @@ void Enemigo::sincronizarDesdeTablero(Tablero* tableroJugador){
     for(int i=0; i<n; i++){
         for(int j=0; j<n; j++){
             char est=tableroJugador->getEstado(i,j);
-            if(est=='O') registroRadar[i][j]=1;
-            else if(est=='X') registroRadar[i][j]=tableroJugador->casillaHundida(i,j) ? 3:2;
-            else registroRadar[i][j]=0;
+            if(est=='O'){
+                registroRadar[i][j]=1;
+            }else if(est=='X'){
+                registroRadar[i][j]=tableroJugador->casillaHundida(i,j) ? 3:2;
+            }else{
+                registroRadar[i][j]=0;
+            }
         }
     }
 
@@ -395,7 +377,9 @@ void Enemigo::evaluarColocaciones(int tamBarco, bool horizontal, bool modoImpact
 }
 
 Coordenada Enemigo::calcularDisparoNivel3(){
-    if(mapaProbabilidad==nullptr || registroRadar==nullptr) return {-1,-1};
+    if(mapaProbabilidad==nullptr || registroRadar==nullptr){
+        return {-1,-1};
+    }
 
     for(int i=0; i<n; i++){
         for(int j=0; j<n; j++){
@@ -406,7 +390,9 @@ Coordenada Enemigo::calcularDisparoNivel3(){
     bool modoImpactoActivo=hayImpactosPendientes();
 
     for(int b=0; b<cantidadBarcosNivel; b++){
-        if(!barcosVivos[b]) continue;
+        if(!barcosVivos[b]){
+            continue;
+        }
         evaluarColocaciones(tamaniosBarcos[b],true,modoImpactoActivo);
         evaluarColocaciones(tamaniosBarcos[b],false,modoImpactoActivo);
     }
@@ -416,9 +402,15 @@ Coordenada Enemigo::calcularDisparoNivel3(){
 
     for(int i=0; i<n; i++){
         for(int j=0; j<n; j++){
-            if(registroRadar[i][j]!=0) continue;
-            if(!modoImpactoActivo && ((i+j)%minBarco!=0)) continue;
-            if(mapaProbabilidad[i][j]>maxProb) maxProb=mapaProbabilidad[i][j];
+            if(registroRadar[i][j]!=0){
+                continue;
+            }
+            if(!modoImpactoActivo && ((i+j)%minBarco!=0)){
+                continue;
+            }
+            if(mapaProbabilidad[i][j]>maxProb){
+                maxProb=mapaProbabilidad[i][j];
+            }
         }
     }
 
@@ -440,8 +432,12 @@ Coordenada Enemigo::calcularDisparoNivel3(){
 
         for(int i=0; i<n; i++){
             for(int j=0; j<n; j++){
-                if(registroRadar[i][j]!=0) continue;
-                if(usarParidad && ((i+j)%minBarco!=0)) continue;
+                if(registroRadar[i][j]!=0){
+                    continue;
+                }
+                if(usarParidad && ((i+j)%minBarco!=0)){
+                    continue;
+                }
                 if(mapaProbabilidad[i][j]==maxProb){
                     mejores[cantMejores++]={i,j};
                 }
@@ -455,7 +451,9 @@ Coordenada Enemigo::calcularDisparoNivel3(){
         }
 
         delete[] mejores;
-        if(elegida.fila!=-1) return elegida;
+        if(elegida.fila!=-1){
+            return elegida;
+        }
     }
 
     return calcularDisparoNivel2();
@@ -463,21 +461,34 @@ Coordenada Enemigo::calcularDisparoNivel3(){
 
 void Enemigo::run(){
     for(int i=0; i<6; i++){
-        if(isInterruptionRequested()) return;
+        if(isInterruptionRequested()){
+            return;
+        }
         msleep(100);
     }
 
-    if(isInterruptionRequested()) return;
+    if(isInterruptionRequested()){
+        return;
+    }
 
     Coordenada tiro={-1,-1};
-    if(nivel==1) tiro=calcularDisparoNivel1();
-    else if(nivel==2) tiro=calcularDisparoNivel2();
-    else tiro=calcularDisparoNivel3();
+    if(nivel==1){
+        tiro=calcularDisparoNivel1();
+    }else if(nivel==2){
+        tiro=calcularDisparoNivel2();
+    }else{
+        tiro=calcularDisparoNivel3();
+    }
 
     if(!isInterruptionRequested() && tiro.fila!=-1 && tiro.col!=-1){
         emit disparoCalculado(tiro.fila,tiro.col);
     }
 }
 
-int Enemigo::getNivel() const{ return nivel; }
-EstadoIA Enemigo::getEstadoActual() const{ return estadoActual; }
+int Enemigo::getNivel() const{
+    return nivel;
+}
+
+EstadoIA Enemigo::getEstadoActual() const{
+    return estadoActual;
+}

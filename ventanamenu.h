@@ -9,7 +9,7 @@
 #include "ventanajuego.h"
 #include "popupextras.h"
 
-class VentanaMenu : public VentanaBase {
+class VentanaMenu : public VentanaBase{
     Q_OBJECT
 
 private:
@@ -64,7 +64,7 @@ private slots:
     void onActualizarHud();
 
 public:
-    explicit VentanaMenu(GestorCuentas* cuentas = nullptr, GestorAudio* audioExterno = nullptr, QWidget* parent = nullptr);
+    explicit VentanaMenu(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, QWidget* parent=nullptr);
     ~VentanaMenu() override;
 
 signals:

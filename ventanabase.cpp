@@ -19,6 +19,14 @@ void VentanaBase::onVolumenCambiado(){
     update();
 }
 
+void VentanaBase::actualizarFondoEscalado(){
+    if(!imgFondo.isNull() && width()>0 && height()>0){
+        imgFondoEscalado=imgFondo.scaled(size(),Qt::IgnoreAspectRatio,Qt::SmoothTransformation);
+    }else{
+        imgFondoEscalado=QPixmap();
+    }
+}
+
 void VentanaBase::inicializarAudioYPopup(GestorAudio* audioExterno, bool activarBocina){
     bocinaActiva=activarBocina;
 
@@ -32,6 +40,7 @@ void VentanaBase::inicializarAudioYPopup(GestorAudio* audioExterno, bool activar
     imgMute=PopupSonido::quitarFondoVerde(PopupSonido::cargarImagen("sonido_mute"),true);
     popupSonido=new PopupSonido(audio,this);
     connect(popupSonido,&PopupSonido::volumenCambiado,this,&VentanaBase::onVolumenCambiado);
+    actualizarFondoEscalado();
 }
 
 QRect VentanaBase::obtenerRectAbsoluto(const QRectF& rel) const{
@@ -47,18 +56,31 @@ void VentanaBase::dibujarResaltado(QPainter& painter, const QRect& r, int radio)
     painter.drawRoundedRect(r,radio,radio);
 }
 
-void VentanaBase::dibujarContenido(QPainter& painter){ Q_UNUSED(painter); }
-void VentanaBase::alRedimensionar(){}
-void VentanaBase::alMoverMouse(const QPoint& pos){ Q_UNUSED(pos); }
-void VentanaBase::alHacerClic(const QPoint& pos){ Q_UNUSED(pos); }
-void VentanaBase::alPresionarEscape(){ close(); }
+void VentanaBase::dibujarContenido(QPainter& painter){
+    Q_UNUSED(painter);
+}
+
+void VentanaBase::alRedimensionar(){
+}
+
+void VentanaBase::alMoverMouse(const QPoint& pos){
+    Q_UNUSED(pos);
+}
+
+void VentanaBase::alHacerClic(const QPoint& pos){
+    Q_UNUSED(pos);
+}
+
+void VentanaBase::alPresionarEscape(){
+    close();
+}
 
 void VentanaBase::paintEvent(QPaintEvent* event){
     Q_UNUSED(event);
     QPainter painter(this);
 
-    if(!imgFondo.isNull()){
-        painter.drawPixmap(rect(),imgFondo.scaled(size(),Qt::IgnoreAspectRatio,Qt::SmoothTransformation));
+    if(!imgFondoEscalado.isNull()){
+        painter.drawPixmap(0,0,imgFondoEscalado);
     }else{
         painter.fillRect(rect(),QColor(11,25,44));
     }
@@ -76,6 +98,7 @@ void VentanaBase::paintEvent(QPaintEvent* event){
 
 void VentanaBase::resizeEvent(QResizeEvent* event){
     QMainWindow::resizeEvent(event);
+    actualizarFondoEscalado();
     if(popupSonido!=nullptr){
         popupSonido->setGeometry(0,0,width(),height());
     }
@@ -107,13 +130,21 @@ void VentanaBase::mouseMoveEvent(QMouseEvent* event){
 }
 
 void VentanaBase::mousePressEvent(QMouseEvent* event){
-    if(event->button()!=Qt::LeftButton) return;
-    if(popupSonido!=nullptr && popupSonido->isVisible()) return;
+    if(event->button()!=Qt::LeftButton){
+        return;
+    }
+    if(popupSonido!=nullptr && popupSonido->isVisible()){
+        return;
+    }
 
     QPoint pos=event->pos();
     if(bocinaActiva && obtenerRectAbsoluto(rectBocina).contains(pos)){
-        if(audio!=nullptr) audio->reproducirClic();
-        if(popupSonido!=nullptr) popupSonido->abrir();
+        if(audio!=nullptr){
+            audio->reproducirClic();
+        }
+        if(popupSonido!=nullptr){
+            popupSonido->abrir();
+        }
         return;
     }
 

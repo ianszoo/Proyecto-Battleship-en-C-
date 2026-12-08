@@ -18,12 +18,14 @@ protected:
     GestorAudio* audio;
     PopupSonido* popupSonido;
     QPixmap imgFondo;
+    QPixmap imgFondoEscalado;
     QPixmap imgMute;
     QRectF rectBocina;
     bool bocinaActiva;
     bool hoverBocina;
 
     void inicializarAudioYPopup(GestorAudio* audioExterno, bool activarBocina);
+    void actualizarFondoEscalado();
     QRect obtenerRectAbsoluto(const QRectF& rel) const;
     void dibujarResaltado(QPainter& painter, const QRect& r, int radio=8) const;
 

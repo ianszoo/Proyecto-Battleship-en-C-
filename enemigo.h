@@ -3,6 +3,7 @@
 
 #include <QThread>
 #include "tablero.h"
+#include "utilidadesmemoria.h"
 
 struct Coordenada{
     int fila;

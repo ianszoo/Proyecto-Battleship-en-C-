@@ -3,20 +3,16 @@
 
 #include <QGraphicsScene>
 #include <QGraphicsSceneMouseEvent>
+#include <QGraphicsRectItem>
 #include <QPixmap>
 #include "tablero.h"
 
-class EscenaTablero : public QGraphicsScene {
+class EscenaTablero : public QGraphicsScene{
     Q_OBJECT
 
 private:
     Tablero* tablero;
     bool esRadarEnemigo;
-
-    double offsetX;
-    double offsetY;
-    double anchoGrid;
-    double altoGrid;
 
     int hoverFila;
     int hoverCol;
@@ -24,28 +20,31 @@ private:
     int previewTam;
     bool previewHorizontal;
 
+    QGraphicsRectItem* previewRects[7];
+
     QPixmap imgPortaaviones;
     QPixmap imgAcorazado;
     QPixmap imgCrucero;
     QPixmap imgSubmarino;
     QPixmap imgDestructor;
     QPixmap imgMina;
+    QPixmap framesAgua[3];
+    QPixmap framesExplosion[3];
 
-    void actualizarGeometriaInterna();
-    void obtenerDimensionesCelda(double& wCelda, double& hCelda) const;
     QPixmap obtenerSpriteNave(const Naves* nave) const;
     void dibujarNave(const Naves* nave, double wCelda, double hCelda, bool hundida);
+    void actualizarPreviewHover();
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
     void mouseMoveEvent(QGraphicsSceneMouseEvent* event) override;
 
 public:
-    explicit EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* parent = nullptr);
-    void setPreviewDespliegue(bool activo, int tam = 0, bool horizontal = true);
+    explicit EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* parent=nullptr);
+    void setPreviewDespliegue(bool activo, int tam=0, bool horizontal=true);
     void actualizarVista();
 
-    static QPixmap generarSpritePowerUp(int tipo, int tamPx = 32);
+    static QPixmap generarSpritePowerUp(int tipo, int tamPx=32);
 
 signals:
     void celdaClickeada(int fila, int col);

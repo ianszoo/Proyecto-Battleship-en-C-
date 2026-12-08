@@ -2,14 +2,18 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QImage>
+#include <QFile>
 
 PopupSonido::PopupSonido(GestorAudio* audio, QWidget* parent)
     : QWidget(parent),
     audio(audio){
 
     setObjectName("overlaySonido");
-    if(parent!=nullptr) setGeometry(0,0,parent->width(),parent->height());
-    else setFixedSize(1024,576);
+    if(parent!=nullptr){
+        setGeometry(0,0,parent->width(),parent->height());
+    }else{
+        setFixedSize(1024,576);
+    }
     setStyleSheet("#overlaySonido{ background-color: rgba(0, 0, 0, 165); }");
 
     imgPopupSonido=quitarFondoVerde(cargarImagen("popup_sonido"),true);
@@ -89,13 +93,17 @@ PopupSonido::PopupSonido(GestorAudio* audio, QWidget* parent)
 }
 
 void PopupSonido::onSliderMusica(int valor){
-    if(audio!=nullptr) audio->setVolumenMusica(valor);
+    if(audio!=nullptr){
+        audio->setVolumenMusica(valor);
+    }
     actualizarControles();
     emit volumenCambiado();
 }
 
 void PopupSonido::onSliderEfectos(int valor){
-    if(audio!=nullptr) audio->setVolumenEfectos(valor);
+    if(audio!=nullptr){
+        audio->setVolumenEfectos(valor);
+    }
     actualizarControles();
     emit volumenCambiado();
 }
@@ -119,25 +127,34 @@ void PopupSonido::onMuteEfectos(){
 }
 
 void PopupSonido::onCerrar(){
-    if(audio!=nullptr) audio->reproducirClic();
+    if(audio!=nullptr){
+        audio->reproducirClic();
+    }
     hide();
 }
 
 QPixmap PopupSonido::cargarImagen(const QString& nombreBase){
-    const char* ext[]={"",".png",".jpg",".jpeg"};
+    const char* ext[]={".png",".jpg",".jpeg",""};
     const char* prefijos[]={":/new/prefix1/imagenes/",":/new/prefix1/","imagenes/"};
 
-    QString alt = nombreBase;
-    if(!alt.isEmpty()) alt[0] = alt[0].toUpper();
-    QString variantes[2] = {nombreBase, alt};
+    QString alt=nombreBase;
+    if(!alt.isEmpty()){
+        alt[0]=alt[0].toUpper();
+    }
+    QString variantes[2]={nombreBase,alt};
 
     for(int v=0; v<2; v++){
-        if(v==1 && variantes[1]==variantes[0]) continue;
+        if(v==1 && variantes[1]==variantes[0]){
+            continue;
+        }
         for(int p=0; p<3; p++){
             for(int e=0; e<4; e++){
-                QPixmap pix(QString(prefijos[p])+variantes[v]+ext[e]);
-                if(!pix.isNull()){
-                    return pix;
+                QString ruta=QString(prefijos[p])+variantes[v]+ext[e];
+                if(QFile::exists(ruta)){
+                    QPixmap pix(ruta);
+                    if(!pix.isNull()){
+                        return pix;
+                    }
                 }
             }
         }
@@ -146,9 +163,15 @@ QPixmap PopupSonido::cargarImagen(const QString& nombreBase){
 }
 
 QPixmap PopupSonido::quitarFondoVerde(const QPixmap& origen, bool recortar){
-    if(origen.isNull()) return origen;
+    if(origen.isNull()){
+        return origen;
+    }
 
     QImage img=origen.toImage().convertToFormat(QImage::Format_ARGB32);
+    if(img.width()>600 || img.height()>600){
+        img=img.scaled(600,600,Qt::KeepAspectRatio,Qt::FastTransformation);
+    }
+
     int minX=img.width(), minY=img.height(), maxX=-1, maxY=-1;
 
     for(int y=0; y<img.height(); y++){
@@ -173,7 +196,9 @@ QPixmap PopupSonido::quitarFondoVerde(const QPixmap& origen, bool recortar){
 }
 
 bool PopupSonido::esPixelFondo(QRgb px){
-    if(qAlpha(px)<=10) return true;
+    if(qAlpha(px)<=10){
+        return true;
+    }
     int r=qRed(px), g=qGreen(px), b=qBlue(px);
     int maxC=qMax(r,qMax(g,b));
     int minC=qMin(r,qMin(g,b));
@@ -183,16 +208,23 @@ bool PopupSonido::esPixelFondo(QRgb px){
 }
 
 QPixmap PopupSonido::limpiarFondoSprite(const QPixmap& origen){
-    if(origen.isNull()) return origen;
+    if(origen.isNull()){
+        return origen;
+    }
 
     QImage img=origen.toImage().convertToFormat(QImage::Format_ARGB32);
+    if(img.width()>260 || img.height()>260){
+        img=img.scaled(260,260,Qt::KeepAspectRatio,Qt::FastTransformation);
+    }
+
     int w=img.width(), h=img.height();
     int total=w*h;
-    if(total<=0) return origen;
-
-    // Si las esquinas ya son transparentes, el PNG ya trae fondo transparente limpio
-    if(qAlpha(img.pixel(0,0))<=10 && qAlpha(img.pixel(w-1,0))<=10){
+    if(total<=0){
         return origen;
+    }
+
+    if(qAlpha(img.pixel(0,0))<=10 && qAlpha(img.pixel(w-1,0))<=10){
+        return QPixmap::fromImage(img);
     }
 
     bool* visitado=new bool[total];
@@ -204,15 +236,27 @@ QPixmap PopupSonido::limpiarFondoSprite(const QPixmap& origen){
     int frente=0, final=0;
 
     for(int x=0; x<w; x++){
-        if(esPixelFondo(img.pixel(x,0))){ visitado[x]=true; cola[final++]={x,0}; }
+        if(esPixelFondo(img.pixel(x,0))){
+            visitado[x]=true;
+            cola[final++]={x,0};
+        }
         int idxAbajo=(h-1)*w+x;
-        if(!visitado[idxAbajo] && esPixelFondo(img.pixel(x,h-1))){ visitado[idxAbajo]=true; cola[final++]={x,h-1}; }
+        if(!visitado[idxAbajo] && esPixelFondo(img.pixel(x,h-1))){
+            visitado[idxAbajo]=true;
+            cola[final++]={x,h-1};
+        }
     }
     for(int y=0; y<h; y++){
         int idxIzq=y*w;
-        if(!visitado[idxIzq] && esPixelFondo(img.pixel(0,y))){ visitado[idxIzq]=true; cola[final++]={0,y}; }
+        if(!visitado[idxIzq] && esPixelFondo(img.pixel(0,y))){
+            visitado[idxIzq]=true;
+            cola[final++]={0,y};
+        }
         int idxDer=y*w+(w-1);
-        if(!visitado[idxDer] && esPixelFondo(img.pixel(w-1,y))){ visitado[idxDer]=true; cola[final++]={w-1,y}; }
+        if(!visitado[idxDer] && esPixelFondo(img.pixel(w-1,y))){
+            visitado[idxDer]=true;
+            cola[final++]={w-1,y};
+        }
     }
 
     int dx[4]={1,-1,0,0};
@@ -257,7 +301,9 @@ QPixmap PopupSonido::limpiarFondoSprite(const QPixmap& origen){
 }
 
 void PopupSonido::actualizarControles(){
-    if(audio==nullptr) return;
+    if(audio==nullptr){
+        return;
+    }
 
     sliderMusica->blockSignals(true);
     sliderEfectos->blockSignals(true);

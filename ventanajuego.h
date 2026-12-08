@@ -17,7 +17,7 @@
 #include "ranking.h"
 #include "popupextras.h"
 
-class VentanaJuego : public VentanaBase {
+class VentanaJuego : public VentanaBase{
     Q_OBJECT
 
 private:
@@ -38,6 +38,8 @@ private:
 
     QTimer* timerTurno;
     QTimer* timerSonido;
+    QTimer* timerTurnoIA;
+    QTimer* timerAnimacion;
     int segundosRestantes;
     int segundosPartida;
 
@@ -90,6 +92,7 @@ private:
     void actualizarEtiquetas();
     void actualizarPreviewDespliegue();
     void reproducirEfectoResultado(int res);
+    void detenerTodoCombate();
     QString construirHtmlFlota(const QString& titulo, Tablero* tab) const;
 
 protected:
@@ -112,6 +115,8 @@ private slots:
     void usarModoCruz();
     void usarModoSonar();
     void reproducirSonidoPendiente();
+    void iniciarCalculoIA();
+    void actualizarAnimaciones();
     void tickTimer();
     void procesarDisparoIA(int fila, int col);
     void onSiguienteNivelClick();
@@ -119,9 +124,7 @@ private slots:
     void onMenuResultadoClick();
 
 public:
-    explicit VentanaJuego(GestorCuentas* cuentas = nullptr, GestorAudio* audioExterno = nullptr,
-                          Ranking* ranking = nullptr, int nivelInicial = 1, bool cargarGuardada = false,
-                          QWidget* parent = nullptr);
+    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr,Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false,QWidget* parent=nullptr);
     ~VentanaJuego() override;
 
 signals:

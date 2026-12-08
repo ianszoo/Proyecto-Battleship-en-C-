@@ -1,6 +1,7 @@
 #ifndef TABLERO_H
 #define TABLERO_H
 #include "naves.h"
+#include "utilidadesmemoria.h"
 
 struct Casilla{
     char estado;
@@ -9,6 +10,7 @@ struct Casilla{
     bool revelada;
     bool minaDetonada;
     int turnosRevelada;
+    int frameAnimacion;
 };
 
 class Tablero{
@@ -40,6 +42,7 @@ public:
     bool tieneMina(int fila, int col) const;
     bool estaMinaDetonada(int fila, int col) const;
     int getTurnosRevelada(int fila, int col) const;
+    int getFrameAnimacion(int fila, int col) const;
     bool casillaHundida(int fila, int col) const;
     bool estaRevelada(int fila, int col) const;
     void cargarEstadoCasilla(int fila, int col, char estado, int idBarco, bool hayMina, bool revelada, bool minaDetonada=false, int turnosRevelada=-1);
@@ -49,6 +52,7 @@ public:
     void colocarFlotaAleatoria();
     void colocarMinas(int cantidad);
     int disparar(int fila, int col);
+    bool avanzarAnimaciones();
     bool flotaDestruida() const;
     int navesActivas() const;
     void revelarZona3x3(int fila, int col, int duracionTurnos=2);
