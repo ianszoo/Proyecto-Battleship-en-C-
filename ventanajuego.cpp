@@ -10,7 +10,7 @@
 
 using namespace std;
 
-VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ranking* ranking,int nivelInicial, bool cargarGuardada, QWidget* parent)
+VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ranking* ranking, int nivelInicial, bool cargarGuardada, QWidget* parent)
     : VentanaBase(parent),
     jugador(new Jugador("Lider")),
     tableroEnemigo(nullptr),
@@ -29,7 +29,7 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ra
     timerSonido(new QTimer(this)),
     timerTurnoIA(new QTimer(this)),
     timerAnimacion(new QTimer(this)),
-    segundosRestantes(45),
+    segundosRestantes(20),
     segundosPartida(0),
     escenaJugador(nullptr),
     escenaEnemigo(nullptr),
@@ -86,7 +86,7 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ra
     lblEstado->setWordWrap(true);
     lblEstado->setStyleSheet(estiloPanel);
 
-    lblTiempo=new QLabel("45s",panelCentro);
+    lblTiempo=new QLabel("20s",panelCentro);
     lblTiempo->setAlignment(Qt::AlignCenter);
     lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; "
                              "border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
@@ -231,12 +231,12 @@ void VentanaJuego::crearOverlayResultado(){
     layFondo->setAlignment(Qt::AlignCenter);
 
     QWidget* caja=new QWidget(overlayResultado);
-    caja->setFixedSize(470,340);
+    caja->setFixedSize(520,390);
     caja->setStyleSheet("background-color: #2b1709; border: 4px solid #e5a93c; border-radius: 14px;");
 
     QVBoxLayout* layCaja=new QVBoxLayout(caja);
     layCaja->setContentsMargins(24,20,24,20);
-    layCaja->setSpacing(12);
+    layCaja->setSpacing(10);
 
     lblResTitulo=new QLabel("¡VICTORIA!",caja);
     lblResTitulo->setAlignment(Qt::AlignCenter);
@@ -249,7 +249,7 @@ void VentanaJuego::crearOverlayResultado(){
     lblResDetalle=new QLabel("",caja);
     lblResDetalle->setAlignment(Qt::AlignCenter);
     lblResDetalle->setWordWrap(true);
-    lblResDetalle->setStyleSheet("color: #fff2cc; font-size: 14px; font-weight: bold; "
+    lblResDetalle->setStyleSheet("color: #fff2cc; font-size: 13px; font-weight: bold; "
                                  "background-color: #1c0e05; border: 2px solid #9e6a26; border-radius: 8px; padding: 10px;");
 
     QHBoxLayout* filaBtn=new QHBoxLayout();
@@ -304,14 +304,27 @@ void VentanaJuego::mostrarResultadoFinal(bool gano, int estrellas, int doblones)
         btnResSiguiente->hide();
     }
 
-    QString rangoTxt=(cuentas!=nullptr) ? QString::fromStdString(cuentas->getRangoActual()):"Capitan";
-    lblResDetalle->setText(QString("Puntaje: %1   |   Punteria: %2%   |   Tiempo: %3s\n"
-                                   "Doblones ganados: +%4   |   Rango actual: %5")
+    ConfigNivel cfg=Nivel::obtenerConfig(nivelActual);
+    double punt=jugador->getPorcentajePunteria();
+    int perdidos=jugador->getMaxNaves()-jugador->getNavesActivas();
+
+    QString c1=gano ? "✓":"✗";
+    QString c2=(gano && segundosPartida<=cfg.tiempo2Estrellas && punt>=cfg.punteria2Estrellas) ? "✓":"✗";
+    QString c3=(gano && segundosPartida<=cfg.tiempo3Estrellas && punt>=cfg.punteria3Estrellas && perdidos<=cfg.maxPerdidos3Estrellas) ? "✓":"✗";
+
+    lblResDetalle->setText(QString("Puntaje: %1  |  Punteria: %2%  |  Tiempo: %3s  |  Doblones: +%4\n\n"
+                                   "Desbloqueo de Estrellas (Nivel %5):\n"
+                                   "1★: Ganar la batalla [%6]\n"
+                                   "2★: <=%7s y >=%8% punteria [%9]\n"
+                                   "3★: <=%10s, >=%11% punteria y <=%12 perdidos [%13]")
                                .arg(jugador->getPuntaje())
-                               .arg(QString::number(jugador->getPorcentajePunteria(),'f',1))
+                               .arg(QString::number(punt,'f',1))
                                .arg(segundosPartida)
                                .arg(doblones)
-                               .arg(rangoTxt));
+                               .arg(nivelActual)
+                               .arg(c1)
+                               .arg(cfg.tiempo2Estrellas).arg(cfg.punteria2Estrellas).arg(c2)
+                               .arg(cfg.tiempo3Estrellas).arg(cfg.punteria3Estrellas).arg(cfg.maxPerdidos3Estrellas).arg(c3));
 
     overlayResultado->raise();
     overlayResultado->show();
@@ -439,15 +452,30 @@ void VentanaJuego::actualizarAnimaciones(){
 }
 
 void VentanaJuego::alRedimensionar(){
-    double xL=0.114, xR=0.562, wL=0.330, wR=0.334;
-    double yTop=0.246, hGrid=0.588, xCentro=0.455;
+    double xL=0.114;
+    double xR=0.562;
+    double wL=0.330;
+    double wR=0.334;
+    double yTop=0.246;
+    double hGrid=0.588;
+    double xCentro=0.455;
 
     if(nivelActual==1){
-        xL=0.124; xR=0.564; wL=0.329; wR=0.337;
-        yTop=0.270; hGrid=0.568; xCentro=0.460;
+        xL=0.124;
+        xR=0.564;
+        wL=0.329;
+        wR=0.337;
+        yTop=0.270;
+        hGrid=0.568;
+        xCentro=0.460;
     }else if(nivelActual==3){
-        xL=0.109; xR=0.561; wL=0.334; wR=0.341;
-        yTop=0.242; hGrid=0.592; xCentro=0.451;
+        xL=0.109;
+        xR=0.561;
+        wL=0.334;
+        wR=0.341;
+        yTop=0.242;
+        hGrid=0.592;
+        xCentro=0.451;
     }
 
     vistaEnemigo->setGeometry(obtenerRectAbsoluto(QRectF(xL,yTop,wL,hGrid)));
@@ -548,6 +576,13 @@ void VentanaJuego::iniciarNivel(int nivel){
     detenerTodoCombate();
     historialCombate->limpiar();
 
+    if(cuentas!=nullptr && cuentas->haySesionActiva()){
+        int maxDesb=cuentas->getUsuarioActual()->nivelDesbloqueado;
+        if(nivel>maxDesb){
+            nivel=maxDesb;
+        }
+    }
+
     ConfigNivel cfg=Nivel::obtenerConfig(nivel);
     modoAtaque=0;
     contadorTurnos=1;
@@ -616,7 +651,9 @@ void VentanaJuego::guardarTableroArchivo(ofstream& out, Tablero* tab) const{
 }
 
 Tablero* VentanaJuego::cargarTableroArchivo(ifstream& in){
-    int n=0, cant=0, maxN=0;
+    int n=0;
+    int cant=0;
+    int maxN=0;
     if(!(in>>n>>cant>>maxN)){
         return nullptr;
     }
@@ -624,7 +661,9 @@ Tablero* VentanaJuego::cargarTableroArchivo(ifstream& in){
 
     Tablero* tab=new Tablero(n,maxN);
     for(int i=0; i<cant; i++){
-        string linea, nom, campo;
+        string linea;
+        string nom;
+        string campo;
         getline(in,linea);
         stringstream ss(linea);
         getline(ss,nom,'|');
@@ -654,7 +693,11 @@ Tablero* VentanaJuego::cargarTableroArchivo(ifstream& in){
             }
             stringstream ss(lineaCelda);
             char est='~';
-            int id=-1, mina=0, rev=0, det=0, turnos=-1;
+            int id=-1;
+            int mina=0;
+            int rev=0;
+            int det=0;
+            int turnos=-1;
             ss>>est>>id>>mina>>rev;
             if(ss>>det>>turnos){
                 tab->cargarEstadoCasilla(f,c,est,id,mina==1,rev==1,det==1,turnos);
@@ -689,7 +732,14 @@ bool VentanaJuego::cargarPartidaDesdeArchivo(const string& ruta){
     if(!in.is_open()){
         return false;
     }
-    int nivel=1, tiempo=0, disp=0, hits=0, hund=0, pts=0, racha=0, cargas=0;
+    int nivel=1;
+    int tiempo=0;
+    int disp=0;
+    int hits=0;
+    int hund=0;
+    int pts=0;
+    int racha=0;
+    int cargas=0;
     if(!(in>>nivel>>tiempo) || !(in>>disp>>hits>>hund>>pts>>racha>>cargas)){
         return false;
     }
@@ -870,12 +920,7 @@ void VentanaJuego::manejarClicEnemigo(int fila, int col){
 
         double punt=jugador->getPorcentajePunteria();
         int perdidos=jugador->getMaxNaves()-jugador->getNavesActivas();
-        int estrellas=1;
-        if(punt>=55.0 && perdidos<=1){
-            estrellas=3;
-        }else if(punt>=38.0 || perdidos<=2){
-            estrellas=2;
-        }
+        int estrellas=Nivel::calcularEstrellas(nivelActual,segundosPartida,punt,perdidos);
 
         ConfigNivel cfg=Nivel::obtenerConfig(nivelActual);
         int doblones=cfg.recompensaDoblones+(estrellas*50);
@@ -910,9 +955,9 @@ void VentanaJuego::tickTimer(){
         segundosRestantes--;
         lblTiempo->setText(QString("%1s").arg(segundosRestantes));
         if(segundosRestantes<=10){
-            lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; ""border: 2px solid #ff4d4d; border-radius: 6px; padding: 3px;");
+            lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; border: 2px solid #ff4d4d; border-radius: 6px; padding: 3px;");
         }else{
-            lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; ""border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
+            lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
         }
         if(segundosRestantes<=0){
             despliegueAleatorio();
@@ -928,9 +973,9 @@ void VentanaJuego::tickTimer(){
     segundosRestantes--;
     lblTiempo->setText(QString("%1s").arg(segundosRestantes));
     if(segundosRestantes<=5){
-        lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; ""border: 2px solid #ff4d4d; border-radius: 6px; padding: 3px;");
+        lblTiempo->setStyleSheet("background-color: #4a0e0e; color: #ff8080; font-weight: bold; font-size: 15px; border: 2px solid #ff4d4d; border-radius: 6px; padding: 3px;");
     }else{
-        lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; ""border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
+        lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
     }
 
     if(segundosRestantes<=0){
@@ -977,7 +1022,7 @@ void VentanaJuego::procesarDisparoIA(int fila, int col){
 
     turnoJugador=true;
     segundosRestantes=Nivel::obtenerConfig(nivelActual).tiempoTurno;
-    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; ""border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
     timerTurno->start(1000);
     actualizarEtiquetas();
 }
