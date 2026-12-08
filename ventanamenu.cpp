@@ -1,6 +1,7 @@
 #include "ventanamenu.h"
 #include "nivel.h"
 #include <QMessageBox>
+#include <QVBoxLayout>
 #include <QFont>
 
 VentanaMenu::VentanaMenu(GestorCuentas* cuentas, GestorAudio* audioExterno, QWidget* parent)
@@ -58,7 +59,8 @@ QPixmap VentanaMenu::limpiarFondoBtn(const QPixmap& orig) const{
         img=img.scaled(320,320,Qt::KeepAspectRatio,Qt::FastTransformation);
     }
 
-    int w=img.width(), h=img.height();
+    int w=img.width();
+    int h=img.height();
     if(w<=0 || h<=0 || qAlpha(img.pixel(0,0))<=10){
         return QPixmap::fromImage(img);
     }
@@ -72,7 +74,8 @@ QPixmap VentanaMenu::limpiarFondoBtn(const QPixmap& orig) const{
         for(int i=0; i<total; i++){
             vis[i]=false;
         }
-        int f=0, fin=0;
+        int f=0;
+        int fin=0;
 
         for(int x=0; x<w; x++){
             QRgb p1=img.pixel(x,0);
@@ -109,10 +112,12 @@ QPixmap VentanaMenu::limpiarFondoBtn(const QPixmap& orig) const{
         int dx[4]={1,-1,0,0};
         int dy[4]={0,0,1,-1};
         while(f<fin){
-            int x=qx[f], y=qy[f++];
+            int x=qx[f];
+            int y=qy[f++];
             img.setPixel(x,y,qRgba(0,0,0,0));
             for(int k=0; k<4; k++){
-                int nx=x+dx[k], ny=y+dy[k];
+                int nx=x+dx[k];
+                int ny=y+dy[k];
                 if(nx>=0 && nx<w && ny>=0 && ny<h){
                     int idx=ny*w+nx;
                     QRgb pn=img.pixel(nx,ny);
@@ -137,6 +142,26 @@ void VentanaMenu::crearBarraUsuario(){
     lblUsuarioActivo=new QLabel(this);
     lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 210); color: #fff2cc; font-weight: bold; "
                                     "font-size: 13px; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 10px;");
+
+    cajaDineroMenu=new QWidget(this);
+    cajaDineroMenu->setStyleSheet("background-color: rgba(43, 23, 9, 215); border: 2px solid #f4c552; border-radius: 7px;");
+    QVBoxLayout* layDinero=new QVBoxLayout(cajaDineroMenu);
+    layDinero->setContentsMargins(6,4,6,4);
+    layDinero->setSpacing(1);
+    layDinero->setAlignment(Qt::AlignCenter);
+
+    lblDineroImg=new QLabel(cajaDineroMenu);
+    lblDineroImg->setFixedSize(40,40);
+    lblDineroImg->setAlignment(Qt::AlignCenter);
+    lblDineroImg->setStyleSheet("border: none; background: transparent;");
+    lblDineroImg->setPixmap(PopupTrofeos::obtenerSpriteDoblones(38));
+
+    lblDineroValor=new QLabel("0",cajaDineroMenu);
+    lblDineroValor->setAlignment(Qt::AlignCenter);
+    lblDineroValor->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 12px; border: none; background: transparent;");
+
+    layDinero->addWidget(lblDineroImg,0,Qt::AlignCenter);
+    layDinero->addWidget(lblDineroValor);
 
     btnCerrarSesion=new QPushButton("Cambiar Cuenta",this);
     btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 12px; "
@@ -203,9 +228,10 @@ void VentanaMenu::cambiarEstado(int nuevoEstado){
 }
 
 void VentanaMenu::alRedimensionar(){
-    lblUsuarioActivo->setGeometry(18,16,620,34);
+    lblUsuarioActivo->setGeometry(18,16,420,34);
     btnCerrarSesion->setGeometry(18,56,135,30);
     btnTrofeos->setGeometry(162,56,155,30);
+    cajaDineroMenu->setGeometry(448,14,104,72);
 
     if(popupInstrucciones!=nullptr && popupInstrucciones->isVisible()){
         popupInstrucciones->setGeometry(0,0,width(),height());
@@ -217,17 +243,19 @@ void VentanaMenu::alRedimensionar(){
     bool mostrar=(estadoPantalla==0 && cuentas!=nullptr && cuentas->haySesionActiva());
     if(mostrar){
         CuentaUsuario* u=cuentas->getUsuarioActual();
-        lblUsuarioActivo->setText(QString("%1  |  Rango: %2  |  ★ %3/9  |  Doblones: %4")
+        lblUsuarioActivo->setText(QString("Comandante: %1  |  ★ %2/9  |  Nivel Max: %3")
                                       .arg(QString::fromStdString(u->nombre))
-                                      .arg(QString::fromStdString(cuentas->getRangoActual()))
                                       .arg(cuentas->getTotalEstrellas())
-                                      .arg(cuentas->getDoblones()));
+                                      .arg(u->nivelDesbloqueado));
+        lblDineroValor->setText(QString("%1 Dobl.").arg(cuentas->getDoblones()));
         btnTrofeos->setText(QString("Trofeos (%1/4)").arg(cuentas->getCantidadTrofeos()));
         lblUsuarioActivo->show();
+        cajaDineroMenu->show();
         btnCerrarSesion->show();
         btnTrofeos->show();
     }else{
         lblUsuarioActivo->hide();
+        cajaDineroMenu->hide();
         btnCerrarSesion->hide();
         btnTrofeos->hide();
     }
@@ -250,6 +278,15 @@ void VentanaMenu::abrirNiveles(){
 }
 
 void VentanaMenu::iniciarPartida(int nivel, bool cargarGuardada){
+    if(!cargarGuardada && cuentas!=nullptr && cuentas->haySesionActiva()){
+        int maxDesb=cuentas->getUsuarioActual()->nivelDesbloqueado;
+        if(nivel>maxDesb){
+            avisoNivelBloqueado=QString("¡Nivel %1 bloqueado! Gana primero el Nivel %2.").arg(nivel).arg(nivel-1);
+            update();
+            return;
+        }
+    }
+
     if(ventanaJuego!=nullptr){
         ventanaJuego->disconnect();
         ventanaJuego->deleteLater();
@@ -264,14 +301,28 @@ void VentanaMenu::iniciarPartida(int nivel, bool cargarGuardada){
 
 void VentanaMenu::dibujarInfoIsla(QPainter& painter, int nivel, const QRect& rectIsla,
                                   bool desbloqueado, int estrellas){
-    QRect etiqueta(rectIsla.center().x()-75,rectIsla.bottom()+6,150,30);
+    if(!desbloqueado){
+        painter.setPen(QPen(QColor(255,70,70,180),2));
+        painter.setBrush(QColor(15,8,8,140));
+        painter.drawRoundedRect(rectIsla,14,14);
+
+        QRect selloCentro(rectIsla.center().x()-68,rectIsla.center().y()-18,136,36);
+        painter.setPen(QPen(QColor(255,95,95),2));
+        painter.setBrush(QColor(50,12,12,225));
+        painter.drawRoundedRect(selloCentro,8,8);
+        painter.setPen(QColor(255,190,190));
+        painter.setFont(QFont("Arial",11,QFont::Bold));
+        painter.drawText(selloCentro,Qt::AlignCenter,"BLOQUEADO");
+    }
+
+    QRect etiqueta(rectIsla.center().x()-85,rectIsla.bottom()+6,170,30);
     if(!desbloqueado){
         painter.setPen(QPen(QColor(255,90,90),2));
-        painter.setBrush(QColor(35,10,10,210));
+        painter.setBrush(QColor(35,10,10,215));
         painter.drawRoundedRect(etiqueta,6,6);
         painter.setPen(QColor(255,160,160));
         painter.setFont(QFont("Arial",10,QFont::Bold));
-        painter.drawText(etiqueta,Qt::AlignCenter,QString("BLOQUEADO (Nv.%1)").arg(nivel));
+        painter.drawText(etiqueta,Qt::AlignCenter,QString("Gana Nivel %1 primero").arg(nivel-1));
     }else{
         painter.setPen(QPen(QColor(229,169,60),2));
         painter.setBrush(QColor(35,18,6,210));
@@ -335,7 +386,7 @@ void VentanaMenu::dibujarContenido(QPainter& painter){
         dibujarInfoIsla(painter,2,obtenerRectAbsoluto(rectNivel2),2<=maxDesb,cuentas->getEstrellasNivel(2));
         dibujarInfoIsla(painter,3,obtenerRectAbsoluto(rectNivel3),3<=maxDesb,cuentas->getEstrellasNivel(3));
 
-        QRect bannerInfo=obtenerRectAbsoluto(QRectF(0.21,0.855,0.58,0.105));
+        QRect bannerInfo=obtenerRectAbsoluto(QRectF(0.16,0.845,0.68,0.120));
         painter.setPen(QPen(QColor(229,169,60),2));
         painter.setBrush(QColor(38,20,8,225));
         painter.drawRoundedRect(bannerInfo,10,10);
@@ -350,13 +401,15 @@ void VentanaMenu::dibujarContenido(QPainter& painter){
             }else{
                 ConfigNivel cfg=Nivel::obtenerConfig(nSel);
                 QString desc=QString(cfg.descripcion).replace('\n',"  |  ");
-                textoInfo=QString("NIVEL %1: %2 (%3)\n%4")
-                                .arg(cfg.numero).arg(cfg.titulo).arg(cfg.dificultad).arg(desc);
+                textoInfo=QString("NIVEL %1: %2 (%3) — %4\n2★: <=%5s y >=%6% punt.  |  3★: <=%7s, >=%8% punt. y <=%9 perdidos")
+                                .arg(cfg.numero).arg(cfg.titulo).arg(cfg.dificultad).arg(desc)
+                                .arg(cfg.tiempo2Estrellas).arg(cfg.punteria2Estrellas)
+                                .arg(cfg.tiempo3Estrellas).arg(cfg.punteria3Estrellas).arg(cfg.maxPerdidos3Estrellas);
             }
         }
 
         painter.setPen(QColor(255,236,175));
-        int fontSize=(width()>1300) ? 12:10;
+        int fontSize=(width()>1300) ? 11:9;
         painter.setFont(QFont("Arial",fontSize,QFont::Bold));
         painter.drawText(bannerInfo,Qt::AlignCenter,textoInfo);
     }

@@ -72,4 +72,4 @@ public:
     bool estaAudioGeneralSilenciado() const;
 };
 
-#endif
+#endif //GESTORAUDIO_H

@@ -62,4 +62,4 @@ public:
     bool tieneAtaqueEspecial() const;
 };
 
-#endif
+#endif //JUGADOR_H

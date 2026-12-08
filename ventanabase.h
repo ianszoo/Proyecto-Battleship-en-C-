@@ -49,4 +49,4 @@ public:
     ~VentanaBase() override;
 };
 
-#endif
+#endif //VENTANABASE_H

@@ -40,6 +40,9 @@ private:
     QRectF rectNivelesBack;
 
     QLabel* lblUsuarioActivo;
+    QWidget* cajaDineroMenu;
+    QLabel* lblDineroImg;
+    QLabel* lblDineroValor;
     QPushButton* btnCerrarSesion;
     QPushButton* btnTrofeos;
 
@@ -71,4 +74,4 @@ signals:
     void cerrarSesionSolicitado();
 };
 
-#endif
+#endif //VENTANAMENU_H

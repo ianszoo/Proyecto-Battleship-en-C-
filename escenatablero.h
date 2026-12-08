@@ -51,4 +51,4 @@ signals:
     void clicDerechoRotar();
 };
 
-#endif
+#endif //ESCENATABLERO_H

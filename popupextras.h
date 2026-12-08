@@ -5,6 +5,7 @@
 #include <QLabel>
 #include <QPushButton>
 #include <QKeyEvent>
+#include <QPixmap>
 #include "gestoraudio.h"
 #include "gestorcuentas.h"
 
@@ -47,6 +48,8 @@ private:
     GestorCuentas* cuentas;
 
     QWidget* panel;
+    QLabel* lblMonedaImg;
+    QLabel* lblMonedaCantidad;
     QLabel* lblResumen;
     QLabel* lblEstadoCompra;
     QLabel* lblIconos[4];
@@ -64,9 +67,10 @@ private slots:
 public:
     explicit PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* parent=nullptr);
     void abrir();
+    static QPixmap obtenerSpriteDoblones(int tamPx=56);
 
 signals:
     void trofeoComprado();
 };
 
-#endif
+#endif //POPUPEXTRAS_H

@@ -59,4 +59,4 @@ public:
     void decrementarRevelaciones();
 };
 
-#endif
+#endif //TABLERO_H

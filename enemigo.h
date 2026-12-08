@@ -92,4 +92,4 @@ signals:
     void disparoCalculado(int fila, int col);
 };
 
-#endif
+#endif //ENEMIGO_H

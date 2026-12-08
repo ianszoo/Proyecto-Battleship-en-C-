@@ -39,5 +39,6 @@
         <file>imagenes/explosion1.png</file>
         <file>imagenes/explosion2.png</file>
         <file>imagenes/explosion3.png</file>
+        <file>imagenes/doblones.png</file>
     </qresource>
 </RCC>

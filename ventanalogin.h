@@ -43,4 +43,4 @@ public:
     ~VentanaLogin() override;
 };
 
-#endif
+#endif //VENTANALOGIN_H

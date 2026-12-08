@@ -49,4 +49,4 @@ signals:
     void volumenCambiado();
 };
 
-#endif
+#endif //POPUPSONIDO_H

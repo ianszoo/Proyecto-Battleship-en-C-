@@ -38,4 +38,4 @@ public:
     int buscarPosicion(const std::string &nombre) const;
 };
 
-#endif
+#endif //RANKING_H

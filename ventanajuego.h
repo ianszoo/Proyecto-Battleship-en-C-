@@ -124,11 +124,11 @@ private slots:
     void onMenuResultadoClick();
 
 public:
-    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr,Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false,QWidget* parent=nullptr);
+    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false, QWidget* parent=nullptr);
     ~VentanaJuego() override;
 
 signals:
     void volverAlMenu();
 };
 
-#endif
+#endif //VENTANAJUEGO_H

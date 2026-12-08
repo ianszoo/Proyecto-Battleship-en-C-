@@ -4,7 +4,7 @@
 #include <string>
 #include "ranking.h"
 
-struct CuentaUsuario {
+struct CuentaUsuario{
     std::string nombre;
     std::string password;
     int nivelDesbloqueado;
@@ -20,7 +20,7 @@ struct CuentaUsuario {
     int trofeosMask;
 };
 
-class GestorCuentas {
+class GestorCuentas{
 private:
     CuentaUsuario* cuentas;
     int cantidad;
@@ -34,7 +34,7 @@ private:
     void crearPartidaEjemploCorsario(const std::string& rutaPartida);
 
 public:
-    GestorCuentas(std::string rutaArchivo = "cuentas.txt");
+    GestorCuentas(std::string rutaArchivo="cuentas.txt");
     ~GestorCuentas();
 
     bool cargar();
@@ -51,16 +51,14 @@ public:
     void asignarPartidaGuardada(const std::string& ruta);
     void limpiarPartidaGuardada();
 
-    void actualizarDespuesDePartida(int nivelJugado, bool gano, int puntaje, double tiempoSegundos,
-                                    int estrellasGanadas = 0, int doblonesGanados = 0);
+    void actualizarDespuesDePartida(int nivelJugado, bool gano, int puntaje, double tiempoSegundos,int estrellasGanadas=0, int doblonesGanados=0);
 
     int getEstrellasNivel(int nivel) const;
     int getTotalEstrellas() const;
     int getDoblones() const;
-    std::string getRangoActual() const;
     bool tieneTrofeo(int idTrofeo) const;
     bool comprarTrofeo(int idTrofeo, int costo);
     int getCantidadTrofeos() const;
 };
 
-#endif
+#endif //GESTORCUENTAS_H

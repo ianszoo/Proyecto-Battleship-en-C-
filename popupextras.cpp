@@ -3,6 +3,8 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QPainter>
+#include <QFont>
 
 PopupInstrucciones::PopupInstrucciones(GestorAudio* audio, QWidget* parent)
     : QWidget(parent),
@@ -147,6 +149,28 @@ static const char* NOMBRES_TROFEOS[4]={
 };
 static const int COSTOS_TROFEOS[4]={150,300,500,850};
 
+QPixmap PopupTrofeos::obtenerSpriteDoblones(int tamPx){
+    QPixmap ext=PopupSonido::cargarImagen("doblones");
+    if(!ext.isNull()){
+        return PopupSonido::limpiarFondoSprite(ext).scaled(tamPx,tamPx,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    }
+
+    QPixmap pix(tamPx,tamPx);
+    pix.fill(Qt::transparent);
+    QPainter p(&pix);
+    p.setRenderHint(QPainter::Antialiasing,true);
+    p.setPen(QPen(QColor(150,95,15),2));
+    p.setBrush(QColor(245,195,45));
+    p.drawEllipse(3,3,tamPx-6,tamPx-6);
+    p.setPen(QPen(QColor(255,240,150),2));
+    p.setBrush(QColor(218,160,25));
+    p.drawEllipse(8,8,tamPx-16,tamPx-16);
+    p.setPen(QColor(110,65,10));
+    p.setFont(QFont("Arial",tamPx/3,QFont::Bold));
+    p.drawText(pix.rect(),Qt::AlignCenter,"$");
+    return pix;
+}
+
 PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* parent)
     : QWidget(parent),
     audio(audio),
@@ -164,21 +188,48 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
     layoutFondo->setAlignment(Qt::AlignCenter);
 
     panel=new QWidget(this);
-    panel->setFixedSize(680,540);
+    panel->setFixedSize(680,580);
     panel->setStyleSheet("background-color: #2b1709; border: 4px solid #e5a93c; border-radius: 12px;");
 
     QVBoxLayout* layout=new QVBoxLayout(panel);
     layout->setContentsMargins(20,16,20,16);
     layout->setSpacing(10);
 
-    QLabel* lblTitulo=new QLabel("SALA DE TROFEOS Y RANGO PIRATA",panel);
+    QLabel* lblTitulo=new QLabel("SALA DE TROFEOS Y COFRES",panel);
     lblTitulo->setAlignment(Qt::AlignCenter);
     lblTitulo->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 20px; border: none;");
 
+    QHBoxLayout* barraSuperior=new QHBoxLayout();
+    barraSuperior->setSpacing(14);
+
+    QWidget* cajaMoneda=new QWidget(panel);
+    cajaMoneda->setFixedSize(140,86);
+    cajaMoneda->setStyleSheet("background-color: #1a0d05; border: 2px solid #f4c552; border-radius: 8px;");
+    QVBoxLayout* layMoneda=new QVBoxLayout(cajaMoneda);
+    layMoneda->setContentsMargins(6,4,6,4);
+    layMoneda->setSpacing(2);
+    layMoneda->setAlignment(Qt::AlignCenter);
+
+    lblMonedaImg=new QLabel(cajaMoneda);
+    lblMonedaImg->setFixedSize(48,48);
+    lblMonedaImg->setAlignment(Qt::AlignCenter);
+    lblMonedaImg->setStyleSheet("border: none; background: transparent;");
+    lblMonedaImg->setPixmap(obtenerSpriteDoblones(46));
+
+    lblMonedaCantidad=new QLabel("0 Doblones",cajaMoneda);
+    lblMonedaCantidad->setAlignment(Qt::AlignCenter);
+    lblMonedaCantidad->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 13px; border: none; background: transparent;");
+
+    layMoneda->addWidget(lblMonedaImg,0,Qt::AlignCenter);
+    layMoneda->addWidget(lblMonedaCantidad);
+
     lblResumen=new QLabel(panel);
     lblResumen->setAlignment(Qt::AlignCenter);
-    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 13px; "
-                              "border: 2px solid #9e6a26; border-radius: 6px; padding: 6px;");
+    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 14px; "
+                              "border: 2px solid #9e6a26; border-radius: 8px; padding: 8px;");
+
+    barraSuperior->addWidget(cajaMoneda);
+    barraSuperior->addWidget(lblResumen,1);
 
     QGridLayout* grid=new QGridLayout();
     grid->setSpacing(12);
@@ -222,7 +273,7 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
         connect(btnComprar[i],&QPushButton::clicked,this,&PopupTrofeos::onBotonComprarClick);
     }
 
-    lblEstadoCompra=new QLabel("Gana batallas y Estrellas para multiplicar tus Doblones y subir de Rango.",panel);
+    lblEstadoCompra=new QLabel("Gana batallas y Estrellas para conseguir Doblones y comprar trofeos.",panel);
     lblEstadoCompra->setAlignment(Qt::AlignCenter);
     lblEstadoCompra->setStyleSheet("color: #7ee8ff; font-size: 12px; font-weight: bold; border: none;");
 
@@ -231,7 +282,7 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
     btnCerrar->setStyleSheet(estiloBtn);
 
     layout->addWidget(lblTitulo);
-    layout->addWidget(lblResumen);
+    layout->addLayout(barraSuperior);
     layout->addLayout(grid);
     layout->addWidget(lblEstadoCompra);
     layout->addWidget(btnCerrar,0,Qt::AlignCenter);
@@ -246,13 +297,12 @@ void PopupTrofeos::actualizarVista(){
         return;
     }
 
-    lblResumen->setText(QString("Rango: %1   |   Estrellas: %2 / 9   |   Doblones: %3   |   Trofeos: %4 / 4")
-                            .arg(QString::fromStdString(cuentas->getRangoActual()))
+    int saldo=cuentas->getDoblones();
+    lblMonedaCantidad->setText(QString("%1 Doblones").arg(saldo));
+    lblResumen->setText(QString("Estrellas totales: ★ %1 / 9\nTrofeos comprados: %2 / 4")
                             .arg(cuentas->getTotalEstrellas())
-                            .arg(cuentas->getDoblones())
                             .arg(cuentas->getCantidadTrofeos()));
 
-    int saldo=cuentas->getDoblones();
     for(int i=0; i<4; i++){
         bool yaTiene=cuentas->tieneTrofeo(i);
         if(yaTiene){
@@ -302,7 +352,8 @@ void PopupTrofeos::abrir(){
     if(parentWidget()!=nullptr){
         setGeometry(0,0,parentWidget()->width(),parentWidget()->height());
     }
-    lblEstadoCompra->setText("Gana batallas y Estrellas para multiplicar tus Doblones y subir de Rango.");
+    lblEstadoCompra->setText("Gana batallas y Estrellas para conseguir Doblones y comprar trofeos.");
+    lblMonedaImg->setPixmap(obtenerSpriteDoblones(46));
     actualizarVista();
     raise();
     show();
