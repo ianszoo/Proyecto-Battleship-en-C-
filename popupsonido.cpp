@@ -125,13 +125,20 @@ void PopupSonido::onCerrar(){
 
 QPixmap PopupSonido::cargarImagen(const QString& nombreBase){
     const char* ext[]={"",".png",".jpg",".jpeg"};
-    const char* prefijos[]={":/new/prefix1/imagenes/",":/new/prefix1/"};
+    const char* prefijos[]={":/new/prefix1/imagenes/",":/new/prefix1/","imagenes/"};
 
-    for(int p=0; p<2; p++){
-        for(int e=0; e<4; e++){
-            QPixmap pix(QString(prefijos[p])+nombreBase+ext[e]);
-            if(!pix.isNull()){
-                return pix;
+    QString alt = nombreBase;
+    if(!alt.isEmpty()) alt[0] = alt[0].toUpper();
+    QString variantes[2] = {nombreBase, alt};
+
+    for(int v=0; v<2; v++){
+        if(v==1 && variantes[1]==variantes[0]) continue;
+        for(int p=0; p<3; p++){
+            for(int e=0; e<4; e++){
+                QPixmap pix(QString(prefijos[p])+variantes[v]+ext[e]);
+                if(!pix.isNull()){
+                    return pix;
+                }
             }
         }
     }
@@ -182,6 +189,11 @@ QPixmap PopupSonido::limpiarFondoSprite(const QPixmap& origen){
     int w=img.width(), h=img.height();
     int total=w*h;
     if(total<=0) return origen;
+
+    // Si las esquinas ya son transparentes, el PNG ya trae fondo transparente limpio
+    if(qAlpha(img.pixel(0,0))<=10 && qAlpha(img.pixel(w-1,0))<=10){
+        return origen;
+    }
 
     bool* visitado=new bool[total];
     PuntoFondo* cola=new PuntoFondo[total];

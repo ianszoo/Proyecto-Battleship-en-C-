@@ -15,8 +15,9 @@
 #include "gestorcuentas.h"
 #include "historial.h"
 #include "ranking.h"
+#include "popupextras.h"
 
-class VentanaJuego : public VentanaBase{
+class VentanaJuego : public VentanaBase {
     Q_OBJECT
 
 private:
@@ -33,6 +34,7 @@ private:
     int sonidoPendiente;
     bool faseCombate;
     bool turnoJugador;
+    bool partidaTerminada;
 
     QTimer* timerTurno;
     QTimer* timerSonido;
@@ -51,6 +53,7 @@ private:
     QLabel* lblTiempo;
     QLabel* lblEstadisticas;
     QLabel* lblFlotaEstado;
+    QLabel* lblFlotaDetallada;
     QLabel* lblRacha;
 
     QPushButton* btnRotar;
@@ -58,11 +61,24 @@ private:
     QPushButton* btnAtaqueNormal;
     QPushButton* btnAtaqueCruz;
     QPushButton* btnAtaqueSonar;
+    QPushButton* btnInstrucciones;
     QPushButton* btnHistorial;
     QPushButton* btnSonido;
     QPushButton* btnGuardarSalir;
     QPushButton* btnVolver;
 
+    PopupInstrucciones* popupInstrucciones;
+
+    QWidget* overlayResultado;
+    QLabel* lblResTitulo;
+    QLabel* lblResEstrellas;
+    QLabel* lblResDetalle;
+    QPushButton* btnResSiguiente;
+    QPushButton* btnResReintentar;
+    QPushButton* btnResMenu;
+
+    void crearOverlayResultado();
+    void mostrarResultadoFinal(bool gano, int estrellas, int doblones);
     void iniciarNivel(int nivel);
     void prepararEscenasCombate(int nivel);
     void guardarTableroArchivo(std::ofstream& out, Tablero* tab) const;
@@ -74,6 +90,7 @@ private:
     void actualizarEtiquetas();
     void actualizarPreviewDespliegue();
     void reproducirEfectoResultado(int res);
+    QString construirHtmlFlota(const QString& titulo, Tablero* tab) const;
 
 protected:
     void alRedimensionar() override;
@@ -88,6 +105,8 @@ private slots:
     void despliegueAleatorio();
     void guardarYSalir();
     void mostrarHistorial();
+    void abrirInstrucciones();
+    void cerrarInstrucciones();
     void abrirSonido();
     void usarModoNormal();
     void usarModoCruz();
@@ -95,9 +114,14 @@ private slots:
     void reproducirSonidoPendiente();
     void tickTimer();
     void procesarDisparoIA(int fila, int col);
+    void onSiguienteNivelClick();
+    void onReintentarClick();
+    void onMenuResultadoClick();
 
 public:
-    explicit VentanaJuego(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, Ranking* ranking=nullptr, int nivelInicial=1, bool cargarGuardada=false, QWidget* parent=nullptr);
+    explicit VentanaJuego(GestorCuentas* cuentas = nullptr, GestorAudio* audioExterno = nullptr,
+                          Ranking* ranking = nullptr, int nivelInicial = 1, bool cargarGuardada = false,
+                          QWidget* parent = nullptr);
     ~VentanaJuego() override;
 
 signals:

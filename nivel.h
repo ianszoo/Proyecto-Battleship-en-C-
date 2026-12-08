@@ -7,7 +7,9 @@ struct ConfigNivel {
     const char* dificultad;
     int tamTablero;
     int cantidadBarcos;
+    int tiempoDespliegue;
     int tiempoTurno;
+    int recompensaDoblones;
     bool tieneMinas;
     bool tieneAtaqueEspecial;
     const char* fondoImagen;

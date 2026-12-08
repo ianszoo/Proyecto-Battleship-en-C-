@@ -29,6 +29,7 @@ private:
     QPixmap imgCrucero;
     QPixmap imgSubmarino;
     QPixmap imgDestructor;
+    QPixmap imgMina;
 
     void actualizarGeometriaInterna();
     void obtenerDimensionesCelda(double& wCelda, double& hCelda) const;
@@ -43,6 +44,8 @@ public:
     explicit EscenaTablero(Tablero* tablero, bool esRadarEnemigo, QObject* parent = nullptr);
     void setPreviewDespliegue(bool activo, int tam = 0, bool horizontal = true);
     void actualizarVista();
+
+    static QPixmap generarSpritePowerUp(int tipo, int tamPx = 32);
 
 signals:
     void celdaClickeada(int fila, int col);

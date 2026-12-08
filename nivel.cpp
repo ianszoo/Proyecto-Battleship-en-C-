@@ -11,11 +11,13 @@ ConfigNivel Nivel::obtenerConfig(int numeroNivel) {
             "Facil",
             8,
             3,
+            45,
             20,
+            150,
             false,
             false,
             "nivel1",
-            "Tablero 8x8 | 3 Barcos\n20s por turno\nIA: Disparo Aleatorio"
+            "Tablero 8x8 | 3 Barcos\n45s despliegue | 20s turno\nIA: Disparo Aleatorio"
         };
     }
     if (numeroNivel == 2) {
@@ -25,11 +27,13 @@ ConfigNivel Nivel::obtenerConfig(int numeroNivel) {
             "Medio",
             10,
             5,
+            40,
             15,
+            300,
             true,
             false,
             "nivel2",
-            "Tablero 10x10 | 5 Barcos\n15s por turno | Minas 3x3\nIA: Rastreo Adyacente"
+            "Tablero 10x10 | 5 Barcos\n40s despliegue | 15s turno | Minas 3x3\nIA: Rastreo Adyacente"
         };
     }
     return {
@@ -38,10 +42,12 @@ ConfigNivel Nivel::obtenerConfig(int numeroNivel) {
         "Experto",
         14,
         7,
+        35,
         10,
+        500,
         true,
         true,
         "nivel3",
-        "Tablero 14x14 | 7 Barcos\n10s por turno | Cruz y Sonar\nIA: Mapa de Probabilidad"
+        "Tablero 14x14 | 7 Barcos\n35s despliegue | 10s turno | Cruz y Sonar\nIA: Mapa de Probabilidad"
     };
 }

@@ -20,5 +20,18 @@
         <file>imagenes/barco_hundiendose_sonido.mp3</file>
         <file>imagenes/explosion_sonido.mp3</file>
         <file>imagenes/splash_agua_sonido.mp3</file>
+        <file>imagenes/ataque_cruz.png</file>
+        <file>imagenes/canon.png</file>
+        <file>imagenes/instrucciones1.png</file>
+        <file>imagenes/Instrucciones2.png</file>
+        <file>imagenes/Instrucciones3.png</file>
+        <file>imagenes/Instrucciones4.png</file>
+        <file>imagenes/mina.png</file>
+        <file>imagenes/sonar.png</file>
+        <file>imagenes/trofeo1.png</file>
+        <file>imagenes/trofeo2.png</file>
+        <file>imagenes/trofeo3.png</file>
+        <file>imagenes/trofeo4.png</file>
+        <file>imagenes/instruccionesbtn.png</file>
     </qresource>
 </RCC>

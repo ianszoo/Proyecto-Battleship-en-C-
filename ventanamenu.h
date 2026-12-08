@@ -7,25 +7,31 @@
 #include "gestorcuentas.h"
 #include "ranking.h"
 #include "ventanajuego.h"
+#include "popupextras.h"
 
-class VentanaMenu : public VentanaBase{
+class VentanaMenu : public VentanaBase {
     Q_OBJECT
 
 private:
     GestorCuentas* cuentas;
     Ranking* ranking;
     VentanaJuego* ventanaJuego;
+    PopupInstrucciones* popupInstrucciones;
+    PopupTrofeos* popupTrofeos;
 
     int estadoPantalla;
     int botonHover;
+    QString avisoNivelBloqueado;
 
     QPixmap imgMenu;
     QPixmap imgRanking;
     QPixmap imgNiveles;
+    QPixmap imgBtnInstrucciones;
 
     QRectF rectJugar;
     QRectF rectRanking;
     QRectF rectSalir;
+    QRectF rectInstrucciones;
     QRectF rectVolver;
 
     QRectF rectNivel1;
@@ -35,11 +41,14 @@ private:
 
     QLabel* lblUsuarioActivo;
     QPushButton* btnCerrarSesion;
+    QPushButton* btnTrofeos;
 
     void crearBarraUsuario();
     void cambiarEstado(int nuevoEstado);
     void abrirNiveles();
     void iniciarPartida(int nivel, bool cargarGuardada);
+    void dibujarInfoIsla(QPainter& painter, int nivel, const QRect& rectIsla, bool desbloqueado, int estrellas);
+    QPixmap limpiarFondoBtn(const QPixmap& orig) const;
 
 protected:
     void dibujarContenido(QPainter& painter) override;
@@ -51,9 +60,11 @@ protected:
 private slots:
     void onCerrarSesion();
     void onVolverDeJuego();
+    void onAbrirTrofeos();
+    void onActualizarHud();
 
 public:
-    explicit VentanaMenu(GestorCuentas* cuentas=nullptr, GestorAudio* audioExterno=nullptr, QWidget* parent=nullptr);
+    explicit VentanaMenu(GestorCuentas* cuentas = nullptr, GestorAudio* audioExterno = nullptr, QWidget* parent = nullptr);
     ~VentanaMenu() override;
 
 signals:

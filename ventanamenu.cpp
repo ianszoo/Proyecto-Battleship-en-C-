@@ -6,253 +6,401 @@
 VentanaMenu::VentanaMenu(GestorCuentas* cuentas, GestorAudio* audioExterno, QWidget* parent)
     : VentanaBase(parent),
     cuentas(cuentas),
-    ranking(new Ranking(10,"ranking.txt")),
+    ranking(new Ranking(10, "ranking.txt")),
     ventanaJuego(nullptr),
+    popupInstrucciones(nullptr),
+    popupTrofeos(nullptr),
     estadoPantalla(0),
-    botonHover(0){
+    botonHover(0),
+    avisoNivelBloqueado("") {
 
     setWindowTitle("Battleship - Menu Principal");
 
-    imgMenu=PopupSonido::cargarImagen("menu_principal");
-    imgRanking=PopupSonido::cargarImagen("fondo_ranking");
-    imgNiveles=PopupSonido::cargarImagen("NivelesImg");
-    imgFondo=imgMenu;
+    imgMenu             = PopupSonido::cargarImagen("menu_principal");
+    imgRanking          = PopupSonido::cargarImagen("fondo_ranking");
+    imgNiveles          = PopupSonido::cargarImagen("NivelesImg");
+    imgBtnInstrucciones = limpiarFondoBtn(PopupSonido::cargarImagen("instruccionesbtn"));
+    imgFondo            = imgMenu;
 
-    rectJugar=QRectF(0.362,0.481,0.281,0.108);
-    rectRanking=QRectF(0.362,0.618,0.281,0.108);
-    rectSalir=QRectF(0.362,0.755,0.281,0.108);
-    rectVolver=QRectF(0.385,0.856,0.230,0.124);
+    rectJugar         = QRectF(0.362, 0.481, 0.281, 0.108);
+    rectRanking       = QRectF(0.362, 0.618, 0.281, 0.108);
+    rectSalir         = QRectF(0.362, 0.755, 0.281, 0.108);
+    rectInstrucciones = QRectF(0.045, 0.635, 0.255, 0.112);
+    rectVolver        = QRectF(0.385, 0.856, 0.230, 0.124);
 
-    rectNivelesBack=QRectF(0.017,0.044,0.148,0.094);
-    rectNivel1=QRectF(0.060,0.360,0.270,0.320);
-    rectNivel2=QRectF(0.365,0.370,0.265,0.440);
-    rectNivel3=QRectF(0.665,0.270,0.275,0.425);
+    rectNivelesBack = QRectF(0.017, 0.044, 0.148, 0.094);
+    rectNivel1      = QRectF(0.060, 0.360, 0.270, 0.320);
+    rectNivel2      = QRectF(0.365, 0.370, 0.265, 0.440);
+    rectNivel3      = QRectF(0.665, 0.270, 0.275, 0.425);
 
     crearBarraUsuario();
-    inicializarAudioYPopup(audioExterno,true);
+    inicializarAudioYPopup(audioExterno, true);
+
+    popupInstrucciones = new PopupInstrucciones(audio, this);
+    popupTrofeos = new PopupTrofeos(audio, cuentas, this);
+    connect(popupTrofeos, &PopupTrofeos::trofeoComprado, this, &VentanaMenu::onActualizarHud);
+
     alRedimensionar();
 }
 
-VentanaMenu::~VentanaMenu(){
+VentanaMenu::~VentanaMenu() {
     delete ventanaJuego;
     delete ranking;
 }
 
-void VentanaMenu::crearBarraUsuario(){
-    lblUsuarioActivo=new QLabel(this);
-    lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 200); color: #fff2cc; font-weight: bold; font-size: 13px; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 10px;");
+QPixmap VentanaMenu::limpiarFondoBtn(const QPixmap& orig) const {
+    if (orig.isNull()) return orig;
+    QImage img = orig.toImage().convertToFormat(QImage::Format_ARGB32);
+    int w = img.width(), h = img.height();
+    if (w <= 0 || h <= 0) return orig;
+    if (qAlpha(img.pixel(0, 0)) <= 10) return orig;
 
-    btnCerrarSesion=new QPushButton("Cambiar Cuenta",this);
-    btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 12px; border: 2px solid #f4c552; border-radius: 5px; }");
+    // Si tiene fondo negro puro en las esquinas, lo vuelve transparente con BFS desde bordes
+    QRgb c0 = img.pixel(0, 0);
+    if (qRed(c0) < 18 && qGreen(c0) < 18 && qBlue(c0) < 18) {
+        int total = w * h;
+        bool* vis = new bool[total];
+        int* qx = new int[total];
+        int* qy = new int[total];
+        for (int i = 0; i < total; i++) vis[i] = false;
+        int f = 0, fin = 0;
 
-    connect(btnCerrarSesion,&QPushButton::clicked,this,&VentanaMenu::onCerrarSesion);
+        auto esNegro = [](QRgb px) {
+            return qAlpha(px) <= 10 || (qRed(px) < 18 && qGreen(px) < 18 && qBlue(px) < 18);
+        };
+        for (int x = 0; x < w; x++) {
+            if (esNegro(img.pixel(x, 0))) { vis[x] = true; qx[fin] = x; qy[fin++] = 0; }
+            int ab = (h - 1) * w + x;
+            if (!vis[ab] && esNegro(img.pixel(x, h - 1))) { vis[ab] = true; qx[fin] = x; qy[fin++] = h - 1; }
+        }
+        for (int y = 0; y < h; y++) {
+            int iz = y * w;
+            if (!vis[iz] && esNegro(img.pixel(0, y))) { vis[iz] = true; qx[fin] = 0; qy[fin++] = y; }
+            int de = y * w + (w - 1);
+            if (!vis[de] && esNegro(img.pixel(w - 1, y))) { vis[de] = true; qx[fin] = w - 1; qy[fin++] = y; }
+        }
+        int dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};
+        while (f < fin) {
+            int x = qx[f], y = qy[f++];
+            img.setPixel(x, y, qRgba(0, 0, 0, 0));
+            for (int k = 0; k < 4; k++) {
+                int nx = x + dx[k], ny = y + dy[k];
+                if (nx >= 0 && nx < w && ny >= 0 && ny < h) {
+                    int idx = ny * w + nx;
+                    if (!vis[idx] && esNegro(img.pixel(nx, ny))) {
+                        vis[idx] = true; qx[fin] = nx; qy[fin++] = ny;
+                    }
+                }
+            }
+        }
+        delete[] vis; delete[] qx; delete[] qy;
+        return QPixmap::fromImage(img);
+    }
+    return PopupSonido::limpiarFondoSprite(orig);
 }
 
-void VentanaMenu::onCerrarSesion(){
-    audio->reproducirClic();
+void VentanaMenu::crearBarraUsuario() {
+    lblUsuarioActivo = new QLabel(this);
+    lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 210); color: #fff2cc; font-weight: bold; "
+                                    "font-size: 13px; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 10px;");
+
+    btnCerrarSesion = new QPushButton("Cambiar Cuenta", this);
+    btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 12px; "
+                                   "border: 2px solid #f4c552; border-radius: 5px; }");
+
+    btnTrofeos = new QPushButton("Trofeos", this);
+    btnTrofeos->setStyleSheet("QPushButton{ background-color: #8c5219; color: #ffd86b; font-weight: bold; font-size: 12px; "
+                              "border: 2px solid #f4c552; border-radius: 5px; }");
+
+    connect(btnCerrarSesion, &QPushButton::clicked, this, &VentanaMenu::onCerrarSesion);
+    connect(btnTrofeos, &QPushButton::clicked, this, &VentanaMenu::onAbrirTrofeos);
+}
+
+void VentanaMenu::onAbrirTrofeos() {
+    if (audio != nullptr) audio->reproducirClic();
+    popupTrofeos->abrir();
+}
+
+void VentanaMenu::onActualizarHud() {
+    alRedimensionar();
+    update();
+}
+
+void VentanaMenu::onCerrarSesion() {
+    if (audio != nullptr) audio->reproducirClic();
     hide();
     emit cerrarSesionSolicitado();
 }
 
-void VentanaMenu::onVolverDeJuego(){
+void VentanaMenu::onVolverDeJuego() {
     ranking->cargar();
+    cuentas->cargar();
+    avisoNivelBloqueado = "";
     cambiarEstado(0);
     showFullScreen();
 }
 
-void VentanaMenu::cambiarEstado(int nuevoEstado){
-    estadoPantalla=nuevoEstado;
-    botonHover=0;
-    bocinaActiva=(estadoPantalla!=2);
+void VentanaMenu::cambiarEstado(int nuevoEstado) {
+    estadoPantalla = nuevoEstado;
+    botonHover = 0;
+    avisoNivelBloqueado = "";
+    bocinaActiva = (estadoPantalla != 2);
 
-    if(estadoPantalla==0) imgFondo=imgMenu;
-    else if(estadoPantalla==1) imgFondo=imgRanking;
-    else imgFondo=imgNiveles;
+    if (estadoPantalla == 0) imgFondo = imgMenu;
+    else if (estadoPantalla == 1) imgFondo = imgRanking;
+    else imgFondo = imgNiveles;
 
     alRedimensionar();
     update();
 }
 
-void VentanaMenu::alRedimensionar(){
-    lblUsuarioActivo->setGeometry(18,16,400,34);
-    btnCerrarSesion->setGeometry(18,56,140,30);
+void VentanaMenu::alRedimensionar() {
+    lblUsuarioActivo->setGeometry(18, 16, 620, 34);
+    btnCerrarSesion->setGeometry(18, 56, 135, 30);
+    btnTrofeos->setGeometry(162, 56, 155, 30);
 
-    bool mostrar=(estadoPantalla==0 && cuentas!=nullptr && cuentas->haySesionActiva());
-    if(mostrar){
-        CuentaUsuario* u=cuentas->getUsuarioActual();
-        lblUsuarioActivo->setText(QString("%1 | Nv.Max: %2 | Wins: %3 | Best: %4")
+    if (popupInstrucciones != nullptr && popupInstrucciones->isVisible()) {
+        popupInstrucciones->setGeometry(0, 0, width(), height());
+    }
+    if (popupTrofeos != nullptr && popupTrofeos->isVisible()) {
+        popupTrofeos->setGeometry(0, 0, width(), height());
+    }
+
+    bool mostrar = (estadoPantalla == 0 && cuentas != nullptr && cuentas->haySesionActiva());
+    if (mostrar) {
+        CuentaUsuario* u = cuentas->getUsuarioActual();
+        lblUsuarioActivo->setText(QString("%1  |  Rango: %2  |  ★ %3/9  |  Doblones: %4")
                                       .arg(QString::fromStdString(u->nombre))
-                                      .arg(u->nivelDesbloqueado)
-                                      .arg(u->victorias)
-                                      .arg(u->mejorPuntaje));
+                                      .arg(QString::fromStdString(cuentas->getRangoActual()))
+                                      .arg(cuentas->getTotalEstrellas())
+                                      .arg(cuentas->getDoblones()));
+        btnTrofeos->setText(QString("Trofeos (%1/4)").arg(cuentas->getCantidadTrofeos()));
         lblUsuarioActivo->show();
         btnCerrarSesion->show();
-    }else{
+        btnTrofeos->show();
+    } else {
         lblUsuarioActivo->hide();
         btnCerrarSesion->hide();
+        btnTrofeos->hide();
     }
 }
 
-void VentanaMenu::abrirNiveles(){
-    if(cuentas!=nullptr && cuentas->tienePartidaGuardada()){
-        QMessageBox::StandardButton resp=QMessageBox::question(
+void VentanaMenu::abrirNiveles() {
+    if (cuentas != nullptr && cuentas->tienePartidaGuardada()) {
+        QMessageBox::StandardButton resp = QMessageBox::question(
             this,
             "Partida Guardada",
             "Tienes una partida guardada a medias. ¿Deseas reanudarla?",
             QMessageBox::Yes | QMessageBox::No
             );
-        if(resp==QMessageBox::Yes){
-            iniciarPartida(1,true);
+        if (resp == QMessageBox::Yes) {
+            iniciarPartida(1, true);
             return;
         }
     }
     cambiarEstado(2);
 }
 
-void VentanaMenu::iniciarPartida(int nivel, bool cargarGuardada){
-    if(ventanaJuego!=nullptr){
-        delete ventanaJuego;
-        ventanaJuego=nullptr;
+void VentanaMenu::iniciarPartida(int nivel, bool cargarGuardada) {
+    if (ventanaJuego != nullptr) {
+        ventanaJuego->disconnect();
+        ventanaJuego->deleteLater();
+        ventanaJuego = nullptr;
     }
 
-    ventanaJuego=new VentanaJuego(cuentas,audio,ranking,nivel,cargarGuardada);
-    connect(ventanaJuego,&VentanaJuego::volverAlMenu,this,&VentanaMenu::onVolverDeJuego);
+    ventanaJuego = new VentanaJuego(cuentas, audio, ranking, nivel, cargarGuardada);
+    connect(ventanaJuego, &VentanaJuego::volverAlMenu, this, &VentanaMenu::onVolverDeJuego);
     hide();
     ventanaJuego->showFullScreen();
 }
 
-void VentanaMenu::dibujarContenido(QPainter& painter){
-    if(estadoPantalla==1){
-        QRect areaPergamino=obtenerRectAbsoluto(QRectF(0.375,0.245,0.250,0.535));
-        painter.setPen(QColor(65,35,15));
-        int fontSize=(width()>1300) ? 13:9;
-        painter.setFont(QFont("Courier New",fontSize,QFont::Bold));
-
-        int y=areaPergamino.top()+24;
-        int altoFila=areaPergamino.height()/12;
-
-        if(ranking->getCantidad()==0){
-            painter.drawText(areaPergamino,Qt::AlignCenter,"Sin puntajes\nregistrados aun");
-        }else{
-            painter.drawText(areaPergamino.left()+6,y,"#  JUGADOR    PTS   T");
-            y+=10;
-            painter.drawLine(areaPergamino.left(),y,areaPergamino.right(),y);
-            y+=altoFila;
-
-            int maxFilas=(ranking->getCantidad()<10) ? ranking->getCantidad():10;
-            for(int i=0; i<maxFilas; i++){
-                RegistroRanking r=ranking->getRegistro(i);
-                QString nom=QString::fromStdString(r.nombre).left(9);
-                QString tiempoTxt=(r.mejorTiempo>0.0) ? QString("%1s").arg(static_cast<int>(r.mejorTiempo)):"--";
-                QString filaTexto=QString("%1 %2 %3 %4")
-                                        .arg(i+1,2)
-                                        .arg(nom,-9)
-                                        .arg(r.puntaje,4)
-                                        .arg(tiempoTxt,4);
-                painter.drawText(areaPergamino.left()+6,y,filaTexto);
-                y+=altoFila;
-            }
-        }
-    }else if(estadoPantalla==2){
-        QRect bannerInfo=obtenerRectAbsoluto(QRectF(0.21,0.855,0.58,0.105));
-        painter.setPen(QPen(QColor(229,169,60),2));
-        painter.setBrush(QColor(38,20,8,220));
-        painter.drawRoundedRect(bannerInfo,10,10);
-
-        QString textoInfo="Haz clic sobre una isla (Nivel 1, 2 o 3) para iniciar la batalla";
-        if(botonHover==6 || botonHover==7 || botonHover==8){
-            int nSel=(botonHover==6) ? 1:((botonHover==7) ? 2:3);
-            ConfigNivel cfg=Nivel::obtenerConfig(nSel);
-            QString desc=QString(cfg.descripcion).replace('\n',"  |  ");
-            textoInfo=QString("NIVEL %1: %2 (%3)\n%4")
-                            .arg(cfg.numero)
-                            .arg(cfg.titulo)
-                            .arg(cfg.dificultad)
-                            .arg(desc);
-        }
-
-        painter.setPen(QColor(255,236,175));
-        int fontSize=(width()>1300) ? 12:10;
-        painter.setFont(QFont("Arial",fontSize,QFont::Bold));
-        painter.drawText(bannerInfo,Qt::AlignCenter,textoInfo);
-    }
-
-    if(botonHover!=0 && !popupSonido->isVisible()){
-        QRect r;
-        if(botonHover==1) r=obtenerRectAbsoluto(rectJugar);
-        else if(botonHover==2) r=obtenerRectAbsoluto(rectRanking);
-        else if(botonHover==3) r=obtenerRectAbsoluto(rectSalir);
-        else if(botonHover==5) r=obtenerRectAbsoluto(rectVolver);
-        else if(botonHover==6) r=obtenerRectAbsoluto(rectNivel1);
-        else if(botonHover==7) r=obtenerRectAbsoluto(rectNivel2);
-        else if(botonHover==8) r=obtenerRectAbsoluto(rectNivel3);
-        else if(botonHover==9) r=obtenerRectAbsoluto(rectNivelesBack);
-        dibujarResaltado(painter,r,14);
+void VentanaMenu::dibujarInfoIsla(QPainter& painter, int nivel, const QRect& rectIsla,
+                                  bool desbloqueado, int estrellas) {
+    QRect etiqueta(rectIsla.center().x() - 75, rectIsla.bottom() + 6, 150, 30);
+    if (!desbloqueado) {
+        painter.setPen(QPen(QColor(255, 90, 90), 2));
+        painter.setBrush(QColor(35, 10, 10, 210));
+        painter.drawRoundedRect(etiqueta, 6, 6);
+        painter.setPen(QColor(255, 160, 160));
+        painter.setFont(QFont("Arial", 10, QFont::Bold));
+        painter.drawText(etiqueta, Qt::AlignCenter, QString("BLOQUEADO (Nv.%1)").arg(nivel));
+    } else {
+        painter.setPen(QPen(QColor(229, 169, 60), 2));
+        painter.setBrush(QColor(35, 18, 6, 210));
+        painter.drawRoundedRect(etiqueta, 6, 6);
+        QString estTxt;
+        for (int i = 0; i < 3; i++) estTxt += (i < estrellas) ? "★ " : "☆ ";
+        painter.setPen(QColor(255, 225, 70));
+        painter.setFont(QFont("Arial", 13, QFont::Bold));
+        painter.drawText(etiqueta, Qt::AlignCenter, estTxt.trimmed());
     }
 }
 
-void VentanaMenu::alMoverMouse(const QPoint& pos){
-    int nuevoHover=0;
+void VentanaMenu::dibujarContenido(QPainter& painter) {
+    if (estadoPantalla == 0) {
+        QRect rInst = obtenerRectAbsoluto(rectInstrucciones);
+        if (!imgBtnInstrucciones.isNull()) {
+            painter.drawPixmap(rInst, imgBtnInstrucciones.scaled(rInst.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+        } else {
+            painter.setPen(QPen(QColor(244, 197, 82), 3));
+            painter.setBrush(QColor(184, 111, 40));
+            painter.drawRoundedRect(rInst, 10, 10);
+            painter.setPen(Qt::white);
+            painter.setFont(QFont("Arial", 16, QFont::Bold));
+            painter.drawText(rInst, Qt::AlignCenter, "INSTRUCCIONES");
+        }
+    } else if (estadoPantalla == 1) {
+        QRect areaPergamino = obtenerRectAbsoluto(QRectF(0.375, 0.245, 0.250, 0.535));
+        painter.setPen(QColor(65, 35, 15));
+        int fontSize = (width() > 1300) ? 13 : 9;
+        painter.setFont(QFont("Courier New", fontSize, QFont::Bold));
 
-    if(estadoPantalla==0){
-        if(obtenerRectAbsoluto(rectJugar).contains(pos)) nuevoHover=1;
-        else if(obtenerRectAbsoluto(rectRanking).contains(pos)) nuevoHover=2;
-        else if(obtenerRectAbsoluto(rectSalir).contains(pos)) nuevoHover=3;
-    }else if(estadoPantalla==1){
-        if(obtenerRectAbsoluto(rectVolver).contains(pos)) nuevoHover=5;
-    }else if(estadoPantalla==2){
-        if(obtenerRectAbsoluto(rectNivelesBack).contains(pos)) nuevoHover=9;
-        else if(obtenerRectAbsoluto(rectNivel1).contains(pos)) nuevoHover=6;
-        else if(obtenerRectAbsoluto(rectNivel2).contains(pos)) nuevoHover=7;
-        else if(obtenerRectAbsoluto(rectNivel3).contains(pos)) nuevoHover=8;
+        int y = areaPergamino.top() + 24;
+        int altoFila = areaPergamino.height() / 12;
+
+        if (ranking->getCantidad() == 0) {
+            painter.drawText(areaPergamino, Qt::AlignCenter, "Sin puntajes\nregistrados aun");
+        } else {
+            painter.drawText(areaPergamino.left() + 6, y, "#  JUGADOR    PTS   T");
+            y += 10;
+            painter.drawLine(areaPergamino.left(), y, areaPergamino.right(), y);
+            y += altoFila;
+
+            int maxFilas = (ranking->getCantidad() < 10) ? ranking->getCantidad() : 10;
+            for (int i = 0; i < maxFilas; i++) {
+                RegistroRanking r = ranking->getRegistro(i);
+                QString nom = QString::fromStdString(r.nombre).left(9);
+                QString tiempoTxt = (r.mejorTiempo > 0.0) ? QString("%1s").arg(static_cast<int>(r.mejorTiempo)) : "--";
+                QString filaTexto = QString("%1 %2 %3 %4")
+                                        .arg(i + 1, 2).arg(nom, -9).arg(r.puntaje, 4).arg(tiempoTxt, 4);
+                painter.drawText(areaPergamino.left() + 6, y, filaTexto);
+                y += altoFila;
+            }
+        }
+    } else if (estadoPantalla == 2) {
+        int maxDesb = (cuentas != nullptr && cuentas->haySesionActiva())
+        ? cuentas->getUsuarioActual()->nivelDesbloqueado : 1;
+
+        dibujarInfoIsla(painter, 1, obtenerRectAbsoluto(rectNivel1), 1 <= maxDesb, cuentas->getEstrellasNivel(1));
+        dibujarInfoIsla(painter, 2, obtenerRectAbsoluto(rectNivel2), 2 <= maxDesb, cuentas->getEstrellasNivel(2));
+        dibujarInfoIsla(painter, 3, obtenerRectAbsoluto(rectNivel3), 3 <= maxDesb, cuentas->getEstrellasNivel(3));
+
+        QRect bannerInfo = obtenerRectAbsoluto(QRectF(0.21, 0.855, 0.58, 0.105));
+        painter.setPen(QPen(QColor(229, 169, 60), 2));
+        painter.setBrush(QColor(38, 20, 8, 225));
+        painter.drawRoundedRect(bannerInfo, 10, 10);
+
+        QString textoInfo = avisoNivelBloqueado.isEmpty()
+                                ? "Haz clic sobre una isla desbloqueada para iniciar la batalla"
+                                : avisoNivelBloqueado;
+        if (botonHover == 6 || botonHover == 7 || botonHover == 8) {
+            int nSel = (botonHover == 6) ? 1 : ((botonHover == 7) ? 2 : 3);
+            if (nSel > maxDesb) {
+                textoInfo = QString("NIVEL %1 BLOQUEADO — Debes ganar el Nivel %2 primero.").arg(nSel).arg(nSel - 1);
+            } else {
+                ConfigNivel cfg = Nivel::obtenerConfig(nSel);
+                QString desc = QString(cfg.descripcion).replace('\n', "  |  ");
+                textoInfo = QString("NIVEL %1: %2 (%3)\n%4")
+                                .arg(cfg.numero).arg(cfg.titulo).arg(cfg.dificultad).arg(desc);
+            }
+        }
+
+        painter.setPen(QColor(255, 236, 175));
+        int fontSize = (width() > 1300) ? 12 : 10;
+        painter.setFont(QFont("Arial", fontSize, QFont::Bold));
+        painter.drawText(bannerInfo, Qt::AlignCenter, textoInfo);
     }
 
-    if(nuevoHover!=0) setCursor(Qt::PointingHandCursor);
+    if (botonHover != 0 && !popupSonido->isVisible() &&
+        !popupInstrucciones->isVisible() && !popupTrofeos->isVisible()) {
+        QRect r;
+        if (botonHover == 1) r = obtenerRectAbsoluto(rectJugar);
+        else if (botonHover == 2) r = obtenerRectAbsoluto(rectRanking);
+        else if (botonHover == 3) r = obtenerRectAbsoluto(rectSalir);
+        else if (botonHover == 4) r = obtenerRectAbsoluto(rectInstrucciones);
+        else if (botonHover == 5) r = obtenerRectAbsoluto(rectVolver);
+        else if (botonHover == 6) r = obtenerRectAbsoluto(rectNivel1);
+        else if (botonHover == 7) r = obtenerRectAbsoluto(rectNivel2);
+        else if (botonHover == 8) r = obtenerRectAbsoluto(rectNivel3);
+        else if (botonHover == 9) r = obtenerRectAbsoluto(rectNivelesBack);
+        dibujarResaltado(painter, r, 14);
+    }
+}
+
+void VentanaMenu::alMoverMouse(const QPoint& pos) {
+    if (popupInstrucciones->isVisible() || popupTrofeos->isVisible()) return;
+    int nuevoHover = 0;
+
+    if (estadoPantalla == 0) {
+        if (obtenerRectAbsoluto(rectJugar).contains(pos)) nuevoHover = 1;
+        else if (obtenerRectAbsoluto(rectRanking).contains(pos)) nuevoHover = 2;
+        else if (obtenerRectAbsoluto(rectSalir).contains(pos)) nuevoHover = 3;
+        else if (obtenerRectAbsoluto(rectInstrucciones).contains(pos)) nuevoHover = 4;
+    } else if (estadoPantalla == 1) {
+        if (obtenerRectAbsoluto(rectVolver).contains(pos)) nuevoHover = 5;
+    } else if (estadoPantalla == 2) {
+        if (obtenerRectAbsoluto(rectNivelesBack).contains(pos)) nuevoHover = 9;
+        else if (obtenerRectAbsoluto(rectNivel1).contains(pos)) nuevoHover = 6;
+        else if (obtenerRectAbsoluto(rectNivel2).contains(pos)) nuevoHover = 7;
+        else if (obtenerRectAbsoluto(rectNivel3).contains(pos)) nuevoHover = 8;
+    }
+
+    if (nuevoHover != 0) setCursor(Qt::PointingHandCursor);
     else unsetCursor();
 
-    if(nuevoHover!=botonHover){
-        botonHover=nuevoHover;
+    if (nuevoHover != botonHover) {
+        botonHover = nuevoHover;
         update();
     }
 }
 
-void VentanaMenu::alHacerClic(const QPoint& pos){
-    if(estadoPantalla==0){
-        if(obtenerRectAbsoluto(rectJugar).contains(pos)){
+void VentanaMenu::alHacerClic(const QPoint& pos) {
+    if (popupInstrucciones->isVisible() || popupTrofeos->isVisible()) return;
+
+    if (estadoPantalla == 0) {
+        if (obtenerRectAbsoluto(rectJugar).contains(pos)) {
             audio->reproducirClic();
             abrirNiveles();
-        }else if(obtenerRectAbsoluto(rectRanking).contains(pos)){
+        } else if (obtenerRectAbsoluto(rectRanking).contains(pos)) {
             audio->reproducirClic();
             ranking->cargar();
             cambiarEstado(1);
-        }else if(obtenerRectAbsoluto(rectSalir).contains(pos)){
+        } else if (obtenerRectAbsoluto(rectSalir).contains(pos)) {
             audio->reproducirClic();
             close();
+        } else if (obtenerRectAbsoluto(rectInstrucciones).contains(pos)) {
+            audio->reproducirClic();
+            popupInstrucciones->abrir();
         }
-    }else if(estadoPantalla==1){
-        if(obtenerRectAbsoluto(rectVolver).contains(pos)){
+    } else if (estadoPantalla == 1) {
+        if (obtenerRectAbsoluto(rectVolver).contains(pos)) {
             audio->reproducirClic();
             cambiarEstado(0);
         }
-    }else if(estadoPantalla==2){
-        if(obtenerRectAbsoluto(rectNivelesBack).contains(pos)){
+    } else if (estadoPantalla == 2) {
+        int maxDesb = (cuentas != nullptr && cuentas->haySesionActiva())
+        ? cuentas->getUsuarioActual()->nivelDesbloqueado : 1;
+
+        if (obtenerRectAbsoluto(rectNivelesBack).contains(pos)) {
             audio->reproducirClic();
             cambiarEstado(0);
-        }else if(obtenerRectAbsoluto(rectNivel1).contains(pos)){
+        } else if (obtenerRectAbsoluto(rectNivel1).contains(pos)) {
             audio->reproducirClic();
-            iniciarPartida(1,false);
-        }else if(obtenerRectAbsoluto(rectNivel2).contains(pos)){
+            iniciarPartida(1, false);
+        } else if (obtenerRectAbsoluto(rectNivel2).contains(pos)) {
             audio->reproducirClic();
-            iniciarPartida(2,false);
-        }else if(obtenerRectAbsoluto(rectNivel3).contains(pos)){
+            if (2 <= maxDesb) iniciarPartida(2, false);
+            else { avisoNivelBloqueado = "¡Nivel 2 bloqueado! Gana primero el Nivel 1."; update(); }
+        } else if (obtenerRectAbsoluto(rectNivel3).contains(pos)) {
             audio->reproducirClic();
-            iniciarPartida(3,false);
+            if (3 <= maxDesb) iniciarPartida(3, false);
+            else { avisoNivelBloqueado = "¡Nivel 3 bloqueado! Gana primero el Nivel 2."; update(); }
         }
     }
 }
 
-void VentanaMenu::alPresionarEscape(){
-    if(estadoPantalla!=0){
-        cambiarEstado(0);
-    }
+void VentanaMenu::alPresionarEscape() {
+    if (popupInstrucciones->isVisible()) { popupInstrucciones->hide(); return; }
+    if (popupTrofeos->isVisible()) { popupTrofeos->hide(); return; }
+    if (estadoPantalla != 0) cambiarEstado(0);
 }

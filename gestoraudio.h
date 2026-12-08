@@ -7,7 +7,7 @@
 #include <QSoundEffect>
 #include <QString>
 
-class GestorAudio : public QObject{
+class GestorAudio : public QObject {
     Q_OBJECT
 
 private:
@@ -16,12 +16,14 @@ private:
     QMediaPlayer* reproductorAgua;
     QMediaPlayer* reproductorImpacto;
     QMediaPlayer* reproductorHundido;
+    QMediaPlayer* reproductorClicMP3;
 
     QAudioOutput* salidaMusica;
     QAudioOutput* salidaDisparo;
     QAudioOutput* salidaAgua;
     QAudioOutput* salidaImpacto;
     QAudioOutput* salidaHundido;
+    QAudioOutput* salidaClicMP3;
 
     QSoundEffect* efectoClic;
 
@@ -34,6 +36,7 @@ private:
     bool aguaCargado;
     bool impactoCargado;
     bool hundidoCargado;
+    bool clicMP3Cargado;
 
     void aplicarVolumenMusica();
     void aplicarVolumenEfectos();
@@ -43,7 +46,7 @@ private:
     QString buscarMusicaEnRecursos() const;
 
 public:
-    explicit GestorAudio(QObject* parent=nullptr);
+    explicit GestorAudio(QObject* parent = nullptr);
     ~GestorAudio() override;
 
     void iniciarMusica(const QString& ruta);
@@ -53,6 +56,7 @@ public:
     void reproducirAgua();
     void reproducirImpacto();
     void reproducirHundido();
+    void detenerEfectosCombate();
 
     bool tieneDisparo() const;
 
