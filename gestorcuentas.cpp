@@ -102,9 +102,9 @@ bool GestorCuentas::guardar() const{
         CuentaUsuario c=*(cuentas+i);
         archivo<<c.nombre<<"|"<<c.password<<"|"<<c.nivelDesbloqueado<<"|"
                 <<c.victorias<<"|"<<c.derrotas<<"|"<<c.mejorPuntaje<<"|"
-                <<c.mejorTiempo<<"|"<<c.archivoPartida<<"|"
-                <<c.estrellasN1<<"|"<<c.estrellasN2<<"|"<<c.estrellasN3<<"|"
-                <<c.doblones<<"|"<<c.trofeosMask<<"\n";
+                <<c.mejorTiempo<<"|"<<c.archivoPartida<<"|"<<c.estrellasN1
+                <<"|"<<c.estrellasN2<<"|"<<c.estrellasN3<<"|"<<c.doblones
+                <<"|"<<c.trofeosMask<<"\n";
     }
 
     archivo.close();

@@ -156,7 +156,6 @@ int Jugador::usarAtaqueCruz(Tablero* tableroEnemigo, int fila, int col){
     }
 
     cargasEspeciales--;
-
     int df[5]={0,-1,1,0,0};
     int dc[5]={0,0,0,-1,1};
     int impactos=0;
@@ -241,16 +240,36 @@ void Jugador::setNombre(const string &nombre){
     }
 }
 
-string Jugador::getNombre() const{ return nombre; }
-Tablero* Jugador::getTablero() const{ return tablero; }
-int Jugador::getNivelActual() const{ return nivelActual; }
-int Jugador::getMaxNaves() const{ return maxNaves; }
-int Jugador::getNavesColocadas() const{ return navesColocadas; }
-bool Jugador::siesHorizontal() const{ return esHorizontal; }
-int Jugador::getDisparosRealizados() const{ return disparosRealizados; }
-int Jugador::getDisparosAcertados() const{ return disparosHit; }
-int Jugador::getBarcosHundidos() const{ return barcosHundidos; }
-int Jugador::getPuntaje() const{ return ptj; }
+string Jugador::getNombre() const{
+    return nombre;
+}
+Tablero* Jugador::getTablero() const{
+    return tablero;
+}
+int Jugador::getNivelActual() const{
+    return nivelActual;
+}
+int Jugador::getMaxNaves() const{
+    return maxNaves;
+}
+int Jugador::getNavesColocadas() const{
+    return navesColocadas;
+}
+bool Jugador::siesHorizontal() const{
+    return esHorizontal;
+}
+int Jugador::getDisparosRealizados() const{
+    return disparosRealizados;
+}
+int Jugador::getDisparosAcertados() const{
+    return disparosHit;
+}
+int Jugador::getBarcosHundidos() const{
+    return barcosHundidos;
+}
+int Jugador::getPuntaje() const{
+    return ptj;
+}
 
 double Jugador::getPorcentajePunteria() const{
     if(disparosRealizados==0){
@@ -259,6 +278,12 @@ double Jugador::getPorcentajePunteria() const{
     return (disparosHit*100.0)/disparosRealizados;
 }
 
-int Jugador::getRachaHits() const{ return rachaAciertos; }
-int Jugador::getCargasEspeciales() const{ return cargasEspeciales; }
-bool Jugador::tieneAtaqueEspecial() const{ return (nivelActual==3 && cargasEspeciales>0); }
+int Jugador::getRachaHits() const{
+    return rachaAciertos;
+}
+int Jugador::getCargasEspeciales() const{
+    return cargasEspeciales;
+}
+bool Jugador::tieneAtaqueEspecial() const{
+    return (nivelActual==3 && cargasEspeciales>0);
+}

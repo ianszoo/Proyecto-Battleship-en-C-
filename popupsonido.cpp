@@ -39,8 +39,8 @@ PopupSonido::PopupSonido(GestorAudio* audio, QWidget* parent)
     QString estiloTexto="color: #fff2cc; font-weight: bold; font-size: 16px; background: transparent;";
     QString estiloBoton="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; border: 2px solid #f4c552; border-radius: 6px; padding: 6px 12px; }";
     QString estiloSlider="QSlider::groove:horizontal{ height: 10px; background: #2b1709; border: 1px solid #f4c552; border-radius: 5px; }"
-                           "QSlider::sub-page:horizontal{ background: #e5a93c; border-radius: 5px; }"
-                           "QSlider::handle:horizontal{ background: #ffd86b; border: 2px solid #5c3317; width: 20px; margin: -6px 0; border-radius: 10px; }";
+                        "QSlider::sub-page:horizontal{ background: #e5a93c; border-radius: 5px; }"
+                        "QSlider::handle:horizontal{ background: #ffd86b; border: 2px solid #5c3317; width: 20px; margin: -6px 0; border-radius: 10px; }";
 
     QHBoxLayout* filaMusica=new QHBoxLayout();
     lblMusica=new QLabel(panelSonido);

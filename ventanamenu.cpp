@@ -140,8 +140,7 @@ QPixmap VentanaMenu::limpiarFondoBtn(const QPixmap& orig) const{
 
 void VentanaMenu::crearBarraUsuario(){
     lblUsuarioActivo=new QLabel(this);
-    lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 210); color: #fff2cc; font-weight: bold; "
-                                    "font-size: 13px; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 10px;");
+    lblUsuarioActivo->setStyleSheet("background-color: rgba(43, 23, 9, 210); color: #fff2cc; font-weight: bold; ""font-size: 13px; border: 2px solid #e5a93c; border-radius: 5px; padding: 4px 10px;");
 
     cajaDineroMenu=new QWidget(this);
     cajaDineroMenu->setStyleSheet("background-color: rgba(43, 23, 9, 215); border: 2px solid #f4c552; border-radius: 7px;");
@@ -155,7 +154,6 @@ void VentanaMenu::crearBarraUsuario(){
     lblDineroImg->setAlignment(Qt::AlignCenter);
     lblDineroImg->setStyleSheet("border: none; background: transparent;");
     lblDineroImg->setPixmap(PopupTrofeos::obtenerSpriteDoblones(38));
-
     lblDineroValor=new QLabel("0",cajaDineroMenu);
     lblDineroValor->setAlignment(Qt::AlignCenter);
     lblDineroValor->setStyleSheet("color: #ffd86b; font-weight: bold; font-size: 12px; border: none; background: transparent;");
@@ -164,12 +162,9 @@ void VentanaMenu::crearBarraUsuario(){
     layDinero->addWidget(lblDineroValor);
 
     btnCerrarSesion=new QPushButton("Cambiar Cuenta",this);
-    btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 12px; "
-                                   "border: 2px solid #f4c552; border-radius: 5px; }");
-
+    btnCerrarSesion->setStyleSheet("QPushButton{ background-color: #b86f28; color: white; font-weight: bold; font-size: 12px; ""border: 2px solid #f4c552; border-radius: 5px; }");
     btnTrofeos=new QPushButton("Trofeos",this);
-    btnTrofeos->setStyleSheet("QPushButton{ background-color: #8c5219; color: #ffd86b; font-weight: bold; font-size: 12px; "
-                              "border: 2px solid #f4c552; border-radius: 5px; }");
+    btnTrofeos->setStyleSheet("QPushButton{ background-color: #8c5219; color: #ffd86b; font-weight: bold; font-size: 12px; ""border: 2px solid #f4c552; border-radius: 5px; }");
 
     connect(btnCerrarSesion,&QPushButton::clicked,this,&VentanaMenu::onCerrarSesion);
     connect(btnTrofeos,&QPushButton::clicked,this,&VentanaMenu::onAbrirTrofeos);
@@ -244,9 +239,9 @@ void VentanaMenu::alRedimensionar(){
     if(mostrar){
         CuentaUsuario* u=cuentas->getUsuarioActual();
         lblUsuarioActivo->setText(QString("Comandante: %1  |  ★ %2/9  |  Nivel Max: %3")
-                                      .arg(QString::fromStdString(u->nombre))
-                                      .arg(cuentas->getTotalEstrellas())
-                                      .arg(u->nivelDesbloqueado));
+                        .arg(QString::fromStdString(u->nombre))
+                        .arg(cuentas->getTotalEstrellas())
+                        .arg(u->nivelDesbloqueado));
         lblDineroValor->setText(QString("%1 Dobl.").arg(cuentas->getDoblones()));
         btnTrofeos->setText(QString("Trofeos (%1/4)").arg(cuentas->getCantidadTrofeos()));
         lblUsuarioActivo->show();
@@ -391,9 +386,7 @@ void VentanaMenu::dibujarContenido(QPainter& painter){
         painter.setBrush(QColor(38,20,8,225));
         painter.drawRoundedRect(bannerInfo,10,10);
 
-        QString textoInfo=avisoNivelBloqueado.isEmpty()
-                                ? "Haz clic sobre una isla desbloqueada para iniciar la batalla"
-                                : avisoNivelBloqueado;
+        QString textoInfo=avisoNivelBloqueado.isEmpty()? "Haz clic sobre una isla desbloqueada para iniciar la batalla": avisoNivelBloqueado;
         if(botonHover==6 || botonHover==7 || botonHover==8){
             int nSel=(botonHover==6) ? 1:((botonHover==7) ? 2:3);
             if(nSel>maxDesb){

@@ -28,8 +28,7 @@ void Ranking::ordenar(int tam){
             bool cambiar=false;
             if((registros+j)->puntaje<(registros+j+1)->puntaje){
                 cambiar=true;
-            }else if((registros+j)->puntaje==(registros+j+1)->puntaje &&
-                       (registros+j)->punteria<(registros+j+1)->punteria){
+            }else if((registros+j)->puntaje==(registros+j+1)->puntaje &&(registros+j)->punteria<(registros+j+1)->punteria){
                 cambiar=true;
             }
             if(cambiar){
@@ -53,12 +52,7 @@ bool Ranking::entrarAlRanking(int puntaje) const{
 }
 
 bool Ranking::agregarRegistro(const Jugador &jugador, double tiempoVictoria){
-    return agregarRegistro(jugador.getNombre(),
-                           jugador.getPuntaje(),
-                           jugador.getPorcentajePunteria(),
-                           jugador.getBarcosHundidos(),
-                           jugador.getNivelActual(),
-                           tiempoVictoria);
+    return agregarRegistro(jugador.getNombre(),jugador.getPuntaje(),jugador.getPorcentajePunteria(),jugador.getBarcosHundidos(),jugador.getNivelActual(),tiempoVictoria);
 }
 
 bool Ranking::agregarRegistro(string nombre, int puntaje, double punteria, int barcosHundidos, int nivel, double mejorTiempo){

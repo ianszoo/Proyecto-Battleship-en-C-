@@ -58,10 +58,6 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     filaBotones->addWidget(btnIngresar);
     filaBotones->addWidget(btnRegistrar);
 
-    QLabel* lblDemo=new QLabel("Cuentas demo (clave 1234): cadete | teniente | almirante | corsario",cajaLogin);
-    lblDemo->setAlignment(Qt::AlignCenter);
-    lblDemo->setStyleSheet("color: #d9c3a3; font-size: 12px; background: transparent;");
-
     layoutCaja->addStretch();
     layoutCaja->addWidget(lblUser);
     layoutCaja->addWidget(txtUsuario);
@@ -69,7 +65,6 @@ VentanaLogin::VentanaLogin(QWidget* parent)
     layoutCaja->addLayout(filaPass);
     layoutCaja->addWidget(lblMensaje);
     layoutCaja->addLayout(filaBotones);
-    layoutCaja->addWidget(lblDemo);
     layoutCaja->addStretch();
 
     btnSalirApp=new QPushButton("Salir",this);

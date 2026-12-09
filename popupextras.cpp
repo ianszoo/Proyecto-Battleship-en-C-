@@ -225,8 +225,7 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
 
     lblResumen=new QLabel(panel);
     lblResumen->setAlignment(Qt::AlignCenter);
-    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 14px; "
-                              "border: 2px solid #9e6a26; border-radius: 8px; padding: 8px;");
+    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 14px; ""border: 2px solid #9e6a26; border-radius: 8px; padding: 8px;");
 
     barraSuperior->addWidget(cajaMoneda);
     barraSuperior->addWidget(lblResumen,1);
@@ -299,9 +298,7 @@ void PopupTrofeos::actualizarVista(){
 
     int saldo=cuentas->getDoblones();
     lblMonedaCantidad->setText(QString("%1 Doblones").arg(saldo));
-    lblResumen->setText(QString("Estrellas totales: ★ %1 / 9\nTrofeos comprados: %2 / 4")
-                            .arg(cuentas->getTotalEstrellas())
-                            .arg(cuentas->getCantidadTrofeos()));
+    lblResumen->setText(QString("Estrellas totales: ★ %1 / 9\nTrofeos comprados: %2 / 4").arg(cuentas->getTotalEstrellas()).arg(cuentas->getCantidadTrofeos()));
 
     for(int i=0; i<4; i++){
         bool yaTiene=cuentas->tieneTrofeo(i);

@@ -75,15 +75,12 @@ ConfigNivel Nivel::obtenerConfig(int numeroNivel){
 int Nivel::calcularEstrellas(int numeroNivel, int tiempoSegundos, double punteria, int barcosPerdidos){
     ConfigNivel cfg=obtenerConfig(numeroNivel);
 
-    bool cumple3=(tiempoSegundos<=cfg.tiempo3Estrellas &&
-                    punteria>=cfg.punteria3Estrellas &&
-                    barcosPerdidos<=cfg.maxPerdidos3Estrellas);
+    bool cumple3=(tiempoSegundos<=cfg.tiempo3Estrellas &&punteria>=cfg.punteria3Estrellas &&barcosPerdidos<=cfg.maxPerdidos3Estrellas);
     if(cumple3){
         return 3;
     }
 
-    bool cumple2=(tiempoSegundos<=cfg.tiempo2Estrellas &&
-                    punteria>=cfg.punteria2Estrellas);
+    bool cumple2=(tiempoSegundos<=cfg.tiempo2Estrellas &&punteria>=cfg.punteria2Estrellas);
     if(cumple2){
         return 2;
     }
