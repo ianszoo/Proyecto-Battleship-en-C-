@@ -1,7 +1,6 @@
 #include "ventanabase.h"
 
-VentanaBase::VentanaBase(QWidget* parent)
-    : QMainWindow(parent),
+VentanaBase::VentanaBase(QWidget* parent): QMainWindow(parent),
     audio(nullptr),
     popupSonido(nullptr),
     rectBocina(0.913,0.023,0.074,0.132),
@@ -37,17 +36,15 @@ void VentanaBase::inicializarAudioYPopup(GestorAudio* audioExterno, bool activar
         audio->iniciarMusicaPirates();
     }
 
-    imgMute=PopupSonido::quitarFondoVerde(PopupSonido::cargarImagen("sonido_mute"),true);
+    imgMute=PopupSonido::cargarImagen("sonido_mute");
     popupSonido=new PopupSonido(audio,this);
     connect(popupSonido,&PopupSonido::volumenCambiado,this,&VentanaBase::onVolumenCambiado);
     actualizarFondoEscalado();
 }
 
 QRect VentanaBase::obtenerRectAbsoluto(const QRectF& rel) const{
-    return QRect(static_cast<int>(rel.x()*width()),
-                 static_cast<int>(rel.y()*height()),
-                 static_cast<int>(rel.width()*width()),
-                 static_cast<int>(rel.height()*height()));
+    return QRect(static_cast<int>(rel.x()*width()),static_cast<int>(rel.y()*height()),
+                 static_cast<int>(rel.width()*width()),static_cast<int>(rel.height()*height()));
 }
 
 void VentanaBase::dibujarResaltado(QPainter& painter, const QRect& r, int radio) const{

@@ -3,8 +3,7 @@
 #include <QFile>
 #include <QDirIterator>
 
-GestorAudio::GestorAudio(QObject* parent)
-    : QObject(parent),
+GestorAudio::GestorAudio(QObject* parent): QObject(parent),
     reproductorMusica(new QMediaPlayer(this)),
     reproductorDisparo(new QMediaPlayer(this)),
     reproductorAgua(new QMediaPlayer(this)),
@@ -31,7 +30,6 @@ GestorAudio::GestorAudio(QObject* parent)
 
     reproductorMusica->setAudioOutput(salidaMusica);
     reproductorMusica->setLoops(QMediaPlayer::Infinite);
-
     reproductorDisparo->setAudioOutput(salidaDisparo);
     reproductorAgua->setAudioOutput(salidaAgua);
     reproductorImpacto->setAudioOutput(salidaImpacto);
@@ -101,9 +99,8 @@ QString GestorAudio::buscarMusicaEnRecursos() const{
         QString archivo=it.next();
         QString lower=archivo.toLower();
 
-        if(lower.contains("clic") || lower.contains("click") || lower.contains("disparo") ||
-            lower.contains("agua") || lower.contains("splash") || lower.contains("explosion") ||
-            lower.contains("impacto") || lower.contains("hundi")){
+        if(lower.contains("clic") || lower.contains("click") || lower.contains("disparo") ||lower.contains("agua") ||
+            lower.contains("splash") || lower.contains("explosion") ||lower.contains("impacto") || lower.contains("hundi")){
             continue;
         }
         if(lower.endsWith(".mp3") || lower.endsWith(".wav") || lower.endsWith(".ogg") || lower.endsWith(".m4a")){
@@ -153,7 +150,6 @@ void GestorAudio::aplicarVolumenMusica(){
 void GestorAudio::aplicarVolumenEfectos(){
     double volD=efectosSilenciados ? 0.0:(volumenEfectos/100.0);
     efectoClic->setVolume(volD);
-
     float volF=efectosSilenciados ? 0.0f:(volumenEfectos/100.0f);
     bool mute=(efectosSilenciados || volumenEfectos==0);
     salidaDisparo->setMuted(mute);

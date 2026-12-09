@@ -91,6 +91,7 @@ const char* Portaaviones::getTipoClase() const{
     return "Portaaviones";
 }
 
+
 Acorazado::Acorazado() : Naves("Acorazado",4){}
 int Acorazado::getPuntosHundimiento() const{
     return 300;
@@ -98,6 +99,7 @@ int Acorazado::getPuntosHundimiento() const{
 const char* Acorazado::getTipoClase() const{
     return "Acorazado";
 }
+
 
 Crucero::Crucero(const char* nombre) : Naves(nombre,3){}
 int Crucero::getPuntosHundimiento() const{
@@ -107,6 +109,7 @@ const char* Crucero::getTipoClase() const{
     return "Crucero";
 }
 
+
 Submarino::Submarino() : Naves("Submarino",3){}
 int Submarino::getPuntosHundimiento() const{
     return 250;
@@ -114,6 +117,7 @@ int Submarino::getPuntosHundimiento() const{
 const char* Submarino::getTipoClase() const{
     return "Submarino";
 }
+
 
 Destructor::Destructor(const char* nombre) : Naves(nombre,2){}
 int Destructor::getPuntosHundimiento() const{

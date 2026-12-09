@@ -10,8 +10,7 @@
 
 using namespace std;
 
-VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ranking* ranking, int nivelInicial, bool cargarGuardada, QWidget* parent)
-    : VentanaBase(parent),
+VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ranking* ranking, int nivelInicial, bool cargarGuardada, QWidget* parent): VentanaBase(parent),
     jugador(new Jugador("Lider")),
     tableroEnemigo(nullptr),
     enemigoIA(new Enemigo(this)),
@@ -47,11 +46,9 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ra
     timerTurnoIA->setSingleShot(true);
     timerAnimacion->start(150);
 
-    QString estiloPanel="background-color: rgba(43, 23, 9, 215); color: #fff2cc; font-weight: bold; "
-                          "font-size: 11px; border: 2px solid #e5a93c; border-radius: 6px; padding: 3px;";
-    QString estiloBoton="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; "
-                          "border: 2px solid #f4c552; border-radius: 6px; padding: 4px 6px; font-size: 11px; }"
-                          "QPushButton:disabled{ background-color: #3d2412; color: #8c7b6b; border-color: #6b5340; }";
+    QString estiloPanel="background-color: rgba(43, 23, 9, 215); color: #fff2cc; font-weight: bold; ""font-size: 11px; border: 2px solid #e5a93c; border-radius: 6px; padding: 3px;";
+    QString estiloBoton="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; ""border: 2px solid #f4c552; border-radius: 6px; padding: 4px 6px; font-size: 11px; }"
+                        "QPushButton:disabled{ background-color: #3d2412; color: #8c7b6b; border-color: #6b5340; }";
 
     vistaEnemigo=new QGraphicsView(this);
     vistaEnemigo->setFrameShape(QFrame::NoFrame);
@@ -88,8 +85,7 @@ VentanaJuego::VentanaJuego(GestorCuentas* cuentas, GestorAudio* audioExterno, Ra
 
     lblTiempo=new QLabel("20s",panelCentro);
     lblTiempo->setAlignment(Qt::AlignCenter);
-    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; "
-                             "border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
+    lblTiempo->setStyleSheet("background-color: #2b1709; color: #7dff9b; font-weight: bold; font-size: 15px; ""border: 2px solid #f4c552; border-radius: 6px; padding: 3px;");
 
     lblFlotaEstado=new QLabel("Flota: 0/0",panelCentro);
     lblFlotaEstado->setAlignment(Qt::AlignCenter);
@@ -254,13 +250,12 @@ void VentanaJuego::crearOverlayResultado(){
 
     QHBoxLayout* filaBtn=new QHBoxLayout();
     QString estBtn="QPushButton{ background-color: #b86f28; color: white; font-weight: bold; "
-                     "border: 2px solid #f4c552; border-radius: 6px; padding: 8px 14px; font-size: 13px; }";
+                    "border: 2px solid #f4c552; border-radius: 6px; padding: 8px 14px; font-size: 13px; }";
 
     btnResSiguiente=new QPushButton("Siguiente Nivel >",caja);
     btnResReintentar=new QPushButton("Reintentar",caja);
     btnResMenu=new QPushButton("Volver al Menu",caja);
-    btnResSiguiente->setStyleSheet("QPushButton{ background-color: #23783b; color: white; font-weight: bold; "
-                                   "border: 2px solid #6bf08e; border-radius: 6px; padding: 8px 14px; font-size: 13px; }");
+    btnResSiguiente->setStyleSheet("QPushButton{ background-color: #23783b; color: white; font-weight: bold; ""border: 2px solid #6bf08e; border-radius: 6px; padding: 8px 14px; font-size: 13px; }");
     btnResReintentar->setStyleSheet(estBtn);
     btnResMenu->setStyleSheet(estBtn);
 
@@ -313,10 +308,10 @@ void VentanaJuego::mostrarResultadoFinal(bool gano, int estrellas, int doblones)
     QString c3=(gano && segundosPartida<=cfg.tiempo3Estrellas && punt>=cfg.punteria3Estrellas && perdidos<=cfg.maxPerdidos3Estrellas) ? "✓":"✗";
 
     lblResDetalle->setText(QString("Puntaje: %1  |  Punteria: %2%  |  Tiempo: %3s  |  Doblones: +%4\n\n"
-                                   "Desbloqueo de Estrellas (Nivel %5):\n"
-                                   "1★: Ganar la batalla [%6]\n"
-                                   "2★: <=%7s y >=%8% punteria [%9]\n"
-                                   "3★: <=%10s, >=%11% punteria y <=%12 perdidos [%13]")
+                                "Desbloqueo de Estrellas (Nivel %5):\n"
+                                "1★: Ganar la batalla [%6]\n"
+                                "2★: <=%7s y >=%8% punteria [%9]\n"
+                                "3★: <=%10s, >=%11% punteria y <=%12 perdidos [%13]")
                                .arg(jugador->getPuntaje())
                                .arg(QString::number(punt,'f',1))
                                .arg(segundosPartida)
@@ -639,13 +634,13 @@ void VentanaJuego::guardarTableroArchivo(ofstream& out, Tablero* tab) const{
     for(int i=0; i<cant; i++){
         Naves* nv=tab->getNave(i);
         out<<nv->getNombre()<<"|"<<nv->getTamano()<<"|"<<nv->getImpactos()<<"|"
-            <<(nv->esHorizontal() ? 1:0)<<"|"<<nv->getFila()<<"|"<<nv->getCol()<<"\n";
+        <<(nv->esHorizontal() ? 1:0)<<"|"<<nv->getFila()<<"|"<<nv->getCol()<<"\n";
     }
     for(int f=0; f<n; f++){
         for(int c=0; c<n; c++){
             out<<tab->getEstado(f,c)<<" "<<tab->getIdBarco(f,c)<<" "
-                <<(tab->tieneMina(f,c) ? 1:0)<<" "<<(tab->estaRevelada(f,c) ? 1:0)<<" "
-                <<(tab->estaMinaDetonada(f,c) ? 1:0)<<" "<<tab->getTurnosRevelada(f,c)<<"\n";
+            <<(tab->tieneMina(f,c) ? 1:0)<<" "<<(tab->estaRevelada(f,c) ? 1:0)<<" "
+            <<(tab->estaMinaDetonada(f,c) ? 1:0)<<" "<<tab->getTurnosRevelada(f,c)<<"\n";
         }
     }
 }
@@ -719,8 +714,9 @@ bool VentanaJuego::guardarPartidaEnArchivo(const string& ruta) const{
     }
     out<<nivelActual<<" "<<segundosPartida<<"\n";
     out<<jugador->getDisparosRealizados()<<" "<<jugador->getDisparosAcertados()<<" "
-        <<jugador->getBarcosHundidos()<<" "<<jugador->getPuntaje()<<" "
-        <<jugador->getRachaHits()<<" "<<jugador->getCargasEspeciales()<<"\n";
+    <<jugador->getBarcosHundidos()<<" "<<jugador->getPuntaje()<<" "
+    <<jugador->getRachaHits()<<" "<<jugador->getCargasEspeciales()<<"\n";
+
     guardarTableroArchivo(out,jugador->getTablero());
     guardarTableroArchivo(out,tableroEnemigo);
     out.close();
@@ -1054,9 +1050,10 @@ void VentanaJuego::actualizarEtiquetas(){
     Naves* naveActual=jugador->getNavePorColocar();
     if(!faseCombate && naveActual!=nullptr){
         lblEstado->setText(QString("Pon (%1s):\n%2 (%3)")
-                               .arg(segundosRestantes)
-                               .arg(naveActual->getNombre())
-                               .arg(naveActual->getTamano()));
+                    .arg(segundosRestantes)
+                    .arg(naveActual->getNombre())
+                    .arg(naveActual->getTamano()));
+
     }else if(turnoJugador){
         if(modoAtaque==1){
             lblEstado->setText("CRUZ listo");

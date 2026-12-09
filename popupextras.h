@@ -73,4 +73,4 @@ signals:
     void trofeoComprado();
 };
 
-#endif //POPUPEXTRAS_H
+#endif

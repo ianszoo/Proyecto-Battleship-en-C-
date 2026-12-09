@@ -3,8 +3,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 
-VentanaLogin::VentanaLogin(QWidget* parent)
-    : VentanaBase(parent),
+VentanaLogin::VentanaLogin(QWidget* parent): VentanaBase(parent),
     gestorCuentas(new GestorCuentas("cuentas.txt")),
     ventanaMenu(nullptr),
     passwordVisible(false){

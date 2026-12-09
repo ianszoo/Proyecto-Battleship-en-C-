@@ -51,7 +51,6 @@ private:
     void abrirNiveles();
     void iniciarPartida(int nivel, bool cargarGuardada);
     void dibujarInfoIsla(QPainter& painter, int nivel, const QRect& rectIsla, bool desbloqueado, int estrellas);
-    QPixmap limpiarFondoBtn(const QPixmap& orig) const;
 
 protected:
     void dibujarContenido(QPainter& painter) override;
@@ -74,4 +73,4 @@ signals:
     void cerrarSesionSolicitado();
 };
 
-#endif //VENTANAMENU_H
+#endif

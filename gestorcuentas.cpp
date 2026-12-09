@@ -217,11 +217,11 @@ void GestorCuentas::crearPartidaEjemploCorsario(const string& rutaPartida){
 }
 
 bool GestorCuentas::iniciarSesion(const string& nombre, const string& password){
-    int idx=buscarIndice(nombre);
-    if(idx==-1 || (cuentas+idx)->password!=password){
+    int indice=buscarIndice(nombre);
+    if(indice==-1 || (cuentas+indice)->password!=password){
         return false;
     }
-    indiceActual=idx;
+    indiceActual=indice;
     return true;
 }
 
@@ -301,8 +301,7 @@ void GestorCuentas::limpiarPartidaGuardada(){
     guardar();
 }
 
-void GestorCuentas::actualizarDespuesDePartida(int nivelJugado, bool gano, int puntaje, double tiempoSegundos,
-                                               int estrellasGanadas, int doblonesGanados){
+void GestorCuentas::actualizarDespuesDePartida(int nivelJugado, bool gano, int puntaje, double tiempoSegundos,int estrellasGanadas, int doblonesGanados){
     if(!haySesionActiva()){
         return;
     }

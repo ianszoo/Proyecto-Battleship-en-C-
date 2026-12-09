@@ -1,7 +1,7 @@
 #include "enemigo.h"
 #include <QRandomGenerator>
 
-PilaCoordenadas::PilaCoordenadas() : tope(nullptr){
+PilaCoordenadas::PilaCoordenadas():tope(nullptr){
 }
 
 PilaCoordenadas::~PilaCoordenadas(){
@@ -58,7 +58,6 @@ Enemigo::~Enemigo(){
 void Enemigo::reservarMemoria(int tam, int cantBarcos){
     n=tam;
     cantidadBarcosNivel=cantBarcos;
-
     registroRadar=crearMatriz2D<int>(n,n,0);
     mapaProbabilidad=crearMatriz2D<int>(n,n,0);
 
@@ -195,10 +194,8 @@ int Enemigo::contarConectadosRecursivo(int fila, int col, bool** visitados){
     visitados[fila][col]=true;
     registroRadar[fila][col]=3;
 
-    return 1+contarConectadosRecursivo(fila-1,col,visitados)
-           +contarConectadosRecursivo(fila+1,col,visitados)
-           +contarConectadosRecursivo(fila,col-1,visitados)
-           +contarConectadosRecursivo(fila,col+1,visitados);
+    return 1+contarConectadosRecursivo(fila-1,col,visitados)+contarConectadosRecursivo(fila+1,col,visitados)
+           +contarConectadosRecursivo(fila,col-1,visitados)+contarConectadosRecursivo(fila,col+1,visitados);
 }
 
 void Enemigo::marcarBarcoHundidoEnRadar(int fila, int col){

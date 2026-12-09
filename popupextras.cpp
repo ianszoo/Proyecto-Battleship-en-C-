@@ -152,7 +152,7 @@ static const int COSTOS_TROFEOS[4]={150,300,500,850};
 QPixmap PopupTrofeos::obtenerSpriteDoblones(int tamPx){
     QPixmap ext=PopupSonido::cargarImagen("doblones");
     if(!ext.isNull()){
-        return PopupSonido::limpiarFondoSprite(ext).scaled(tamPx,tamPx,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+        return ext.scaled(tamPx,tamPx,Qt::KeepAspectRatio,Qt::SmoothTransformation);
     }
 
     QPixmap pix(tamPx,tamPx);
@@ -225,7 +225,7 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
 
     lblResumen=new QLabel(panel);
     lblResumen->setAlignment(Qt::AlignCenter);
-    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 14px; ""border: 2px solid #9e6a26; border-radius: 8px; padding: 8px;");
+    lblResumen->setStyleSheet("background-color: #1a0d05; color: #fff2cc; font-weight: bold; font-size: 14px; border: 2px solid #9e6a26; border-radius: 8px; padding: 8px;");
 
     barraSuperior->addWidget(cajaMoneda);
     barraSuperior->addWidget(lblResumen,1);
@@ -249,9 +249,9 @@ PopupTrofeos::PopupTrofeos(GestorAudio* audio, GestorCuentas* cuentas, QWidget* 
         lblIconos[i]->setAlignment(Qt::AlignCenter);
         lblIconos[i]->setStyleSheet("border: none; background: transparent;");
 
-        QPixmap img=PopupSonido::limpiarFondoSprite(PopupSonido::cargarImagen(QString("trofeo%1").arg(i+1)));
+        QPixmap img=PopupSonido::cargarImagen(QString("trofeo%1").arg(i+1));
         if(!img.isNull()){
-            lblIconos[i]->setPixmap(img.scaled(90,90,Qt::KeepAspectRatio,Qt::FastTransformation));
+            lblIconos[i]->setPixmap(img.scaled(90,90,Qt::KeepAspectRatio,Qt::SmoothTransformation));
         }else{
             lblIconos[i]->setText("TROFEO");
         }
